@@ -506,6 +506,89 @@ def check_redirect_shadows() -> list[str]:
     return errors
 
 
+def check_pricing_advisory() -> list[str]:
+    """The pricing page must carry the advisory add-ons, not only the platform tiers.
+
+    This check exists because of a real defect. The AWARE tier prices lived in
+    a Markdown twin (pricing.md) and the HTML page was hand-written separately.
+    The four platform tiers were reconciled by the M2 accuracy gate, so the
+    page went green - while the ADVISORY section, which only ever existed in
+    the Markdown twin, was missing from the HTML entirely. The fractional
+    CISO price was therefore unreachable on the live site.
+
+    A gate that only compares the tiers cannot see the missing section. So
+    this check asserts the advisory facts are present on the built page, and
+    that the two sources of truth agree with each other.
+
+    If the advisory offer is deliberately withdrawn, delete the advisory
+    block from BOTH sources and this check stops firing. If it is live, both
+    must carry it - that is the point.
+    """
+    errors: list[str] = []
+
+    root = DIST / "corporate"
+    if not root.exists():
+        return errors
+
+    page = root / "pricing" / "index.html"
+    if not page.exists():
+        errors.append("corporate: no /pricing page - the price is unreachable")
+        return errors
+
+    html = page.read_text(errors="ignore")
+
+    # The facts the advisory offer is made of. Each is a number a buyer can
+    # be quoted from, so each must be ON the page.
+    required = {
+        "the platform base fee": "7,500",
+        "the outcome tranche": "2,500",
+        "the coaching block": "1,500",
+    }
+    for label, token in required.items():
+        if token not in html:
+            errors.append(
+                f"corporate: /pricing does not carry {label} ({token}) - the "
+                f"advisory offer is incomplete on the page"
+            )
+
+    # The honesty guardrail. We do not guarantee a certification; the
+    # accredited body does. A page that prices an outcome without saying
+    # who decides it is a claim we cannot support.
+    if "not guarantee the certification" not in html:
+        errors.append(
+            "corporate: /pricing does not say that we do not guarantee the "
+            "certification - the outcome decision is not ours to make"
+        )
+
+    # The Markdown twin. In this repo the twin is GENERATED from the page
+    # (build.py writes /<slug>/index.md from the page body), so it cannot
+    # drift from the HTML - that is the fix for the defect this check
+    # guards. The check is that the twin is actually generated and carries
+    # the same advisory facts. If the twin ever stops being generated, the
+    # disagreement returns, so assert its presence and its contents.
+    twin = root / "pricing" / "index.md"
+    if not twin.exists():
+        errors.append(
+            "corporate: no /pricing/index.md - the pricing page has no "
+            "machine-readable twin, so it can drift from the HTML again"
+        )
+    else:
+        md = twin.read_text(errors="ignore")
+        for label, token in required.items():
+            if token not in md:
+                errors.append(
+                    f"corporate: the /pricing Markdown twin does not carry "
+                    f"{label} ({token}) - the twin and the page disagree"
+                )
+        if "not guarantee the certification" not in md:
+            errors.append(
+                "corporate: the /pricing Markdown twin does not say that we "
+                "do not guarantee the certification"
+            )
+
+    return errors
+
+
 def check_brand(site: str) -> list[str]:
     """Brand bleed between the corporate site and the AWARE product sites."""
     root = DIST / site
@@ -797,6 +880,8 @@ def check_site(site: str) -> dict:
     # --- brand ---
     errors.extend(check_brand(site))
     errors.extend(check_retired_assets(site))
+    if site == "corporate":
+        errors.extend(check_pricing_advisory())
 
     return {"site": site, "pages": len(pages), "errors": errors, "warnings": warnings}
 
