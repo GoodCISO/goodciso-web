@@ -40,6 +40,12 @@ OLD = Path(
 )
 OUT = REPO_ROOT / "apps" / "insights"
 
+# The link mapping, from the loader, so there is one table rather than
+# two that can drift.
+sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(REPO_ROOT / "apps"))
+from insights_loader import LEGACY_LINK_FIXES  # noqa: E402
+
 SLUGS = {
     "2026-06-08-container-security-gap-nobody-talks-about.html": "container-security-gap",
     "2026-06-08-devsecops-dead-long-live-devops.html": "devsecops-is-dead",
@@ -113,6 +119,11 @@ def extract(path: Path) -> tuple[str, str]:
     # here as well as at source, so a re-migration cannot reintroduce it.
     art = art.replace("linkedin.com/company/good-ciso", "linkedin.com/company/goodciso")
 
+    # The link mapping is applied LATER, after the <a> tags have been
+    # converted to markdown. It used to run here, where the links were
+    # still HTML, so the replacement matched nothing and the committed
+    # fragment kept the dead paths.
+
     # The legacy posts linked to pages of the OLD site that no longer
     # exist. The mapping lives in insights_loader.LEGACY_LINK_FIXES,
     # which is applied to the RENDERED html and is the correct layer for
@@ -137,6 +148,23 @@ def extract(path: Path) -> tuple[str, str]:
         art,
         flags=re.S | re.I,
     )
+
+    # Apply the SAME link mapping the loader applies, so the committed
+    # fragment reads correctly. The loader still applies it at render
+    # time - this is not a second source of truth, it is the same table
+    # applied once more, at the point the file is written.
+    #
+    # Without this, the committed fragment holds "/demo" and
+    # "/book.html", which are dead links on the current site. The built
+    # page was always correct, because the loader fixed them - but the
+    # source read as broken, which is a trap for the next reader.
+    #
+    # It has to run HERE: before this point the links are still HTML
+    # (<a href="/demo">), so the markdown form did not exist to match.
+    for old_path, new_path in LEGACY_LINK_FIXES.items():
+        art = art.replace(f"]({old_path})", f"]({new_path})")
+        art = art.replace(f"({old_path})", f"({new_path})")
+
     art = re.sub(r"<strong[^>]*>", "**", art, flags=re.I)
     art = re.sub(r"</strong>", "**", art, flags=re.I)
     art = re.sub(r"<em[^>]*>", "*", art, flags=re.I)
