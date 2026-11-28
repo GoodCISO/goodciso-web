@@ -61,6 +61,12 @@ jobs:
         # the QA gate looked at JavaScript, so the build stayed green.
         run: python3.12 test_javascript.py
 
+      - name: Prove the AI-referral classifier works
+        # The classifier is derived from the referrer, so it is tested
+        # against the real function rather than by asserting that a name
+        # appears in the source - a stub would pass that.
+        run: python3.12 test_ai_classifier.py
+
       - name: Prove the raster surfaces carry the commissioned wordmark
         # The social card and the LinkedIn cover each used to re-draw
         # "Good CISO" in the brand's UI font while the website carried the

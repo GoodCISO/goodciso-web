@@ -14,9 +14,19 @@
 //   type   "view" or "submission"
 //   p      path
 //   r      referrer
+//   ai     the referring ASSISTANT, derived from the referrer, or ""
 //   s      the ?src= source tag
 //   form   which form was submitted, when type is "submission"
 //   w      viewport width, as a coarse device class
+//
+// The `ai` field is DERIVED, not collected. It is a property of the
+// referring page, not of the visitor, so it adds no personal data and
+// needs no consent - the same reasoning as the rest of the collector.
+//
+// It exists because the AEO question cannot otherwise be answered: the
+// Ramp experiment showed that whether an assistant mentions you depends
+// on the assistant, not on the site, so "are we cited" is a per-assistant
+// question and needs the assistant recorded.
 //
 // WHAT IT DOES NOT RECORD
 //
@@ -106,7 +116,58 @@ const ALLOWED_ORIGINS = [
   "https://demo.aware.goodciso.org",
 ];
 
-function clean(v, max) {
+// The AI ASSISTANTS whose referrals are classified.
+//
+// This is DATA, not logic, so it can be extended without touching the
+// collector's behaviour. The match is on the referrer's HOST, so
+// "chatgpt.com" and "chat.openai.com" are the same assistant and a
+// link from any of them is recorded as "chatgpt".
+//
+// The list is deliberately short and explicit rather than a long regex
+// that would catch things it cannot be sure about. A referral from an
+// unknown host is recorded as an ordinary referrer, which is the safe
+// default: it does not claim an assistant that did not refer.
+const AI_ASSISTANTS = [
+  { host: "chatgpt.com", name: "chatgpt" },
+  { host: "chat.openai.com", name: "chatgpt" },
+  { host: "openai.com", name: "chatgpt" },
+  { host: "claude.ai", name: "claude" },
+  { host: "anthropic.com", name: "claude" },
+  { host: "perplexity.ai", name: "perplexity" },
+  { host: "perplexity.com", name: "perplexity" },
+  { host: "gemini.google.com", name: "gemini" },
+  { host: "bard.google.com", name: "gemini" },
+  { host: "copilot.microsoft.com", name: "copilot" },
+  { host: "you.com", name: "you" },
+  { host: "phind.com", name: "phind" },
+  { host: "mistral.ai", name: "mistral" },
+  { host: "duckduckgo.com", name: "duckduckgo" },
+  { host: "kagi.com", name: "kagi" },
+  { host: "poe.com", name: "poe" },
+];
+
+// Classify a referrer into the assistant that sent it, or "".
+function classifyAssistant(referrer) {
+  if (!referrer) return "";
+  let host;
+  try {
+    host = new URL(referrer).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+  if (!host) return "";
+  for (const a of AI_ASSISTANTS) {
+    // A match on the host or on a parent domain of it, so
+    // "www.perplexity.ai" and "perplexity.ai" are the same.
+    if (host === a.host || host.endsWith("." + a.host)) {
+      return a.name;
+    }
+  }
+  return "";
+}
+
+
+function clean(value, max) {
   if (typeof v !== "string") return "";
   return v.replace(/[\r\n\t]/g, " ").slice(0, max);
 }
@@ -204,6 +265,8 @@ export default async (req) => {
       type: isSubmission ? "submission" : "view",
       path: clean(body.p, MAX_PATH),
       ref: clean(body.r, MAX_REF),
+      // Derived from the referrer, so it adds no personal data.
+      ai: classifyAssistant(clean(body.r, MAX_REF)),
       src: clean(body.s, 80),
       form: clean(body.form, 80),
       // coarse device class only, no fingerprinting

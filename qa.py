@@ -395,6 +395,21 @@ def check_analytics() -> list[str]:
     fn_code = re.sub(r"/\*.*?\*/", "", fn_text, flags=re.S)
     fn_code = re.sub(r"//[^\n]*", "", fn_code)
 
+    # 0. It must classify AI referrals. Without this, the AEO question
+    #    cannot be answered at all: the referrer is recorded, but not
+    #    which assistant sent it, and the Ramp experiment showed that
+    #    the answer depends on the assistant rather than on the site.
+    if "classifyAssistant" not in fn_code:
+        errors.append(
+            "the analytics function does not classify AI referrals - "
+            "the assistant that sent the referral has to be recorded, "
+            "because whether we are cited depends on the assistant"
+        )
+    if "ai:" not in fn_code:
+        errors.append(
+            "the analytics function does not record the `ai` field"
+        )
+
     # 1. It must record no identifier. This is the whole reason the
     #    collector is acceptable on a security company's site.
     for forbidden in (
