@@ -1,0 +1,9 @@
+<svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <!-- The GoodCISO logomark, vectorised from the original 1024x1024
+       artwork (~/projects/good-ciso-logo/good-ciso-logo.png) by marching
+       squares over the segmented pixels: a teal shield with a white
+       G-shaped counter and the amber centre dot. -->
+  <path d="" fill="#00A896"/>
+  <path d="" fill="#FFFFFF"/>
+  <circle cx="32.17" cy="37.85" r="0.64" fill="#F5A623"/>
+</svg>

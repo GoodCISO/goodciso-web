@@ -24,9 +24,17 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+import sys
+
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 SRC = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
-DEST = Path("/Users/alfie/projects/goodciso-web/assets/brand")
+DEST = REPO_ROOT / "assets" / "brand"
 
 # Regions of the source artwork, in source pixels.
 #   logo:   the shield plus the wordmark beneath it

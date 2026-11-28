@@ -27,7 +27,22 @@ from pathlib import Path
 
 from PIL import Image
 
-BRAND = Path(__file__).resolve().parent / "assets/brand"
+import sys
+
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+BRAND = REPO_ROOT / "assets/brand"
 SHIELD = BRAND / "goodciso-shield.png"
 
 # The commissioned wordmark, in the brand navy. The SVG carries a fill

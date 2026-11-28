@@ -25,12 +25,20 @@ import html
 import os
 import re
 from pathlib import Path
+import sys
+
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 OLD = Path(
     os.environ.get("LEGACY_BLOG_DIR")
     or Path.home() / "projects/goodciso-website/blog"
 )
-OUT = Path(__file__).parent.resolve() / "apps" / "insights"
+OUT = REPO_ROOT / "apps" / "insights"
 
 SLUGS = {
     "2026-06-08-container-security-gap-nobody-talks-about.html": "container-security-gap",

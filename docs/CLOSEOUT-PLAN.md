@@ -9,8 +9,8 @@
 
 | # | Defect | Where | Severity |
 |---|---|---|---|
-| **1** | The **off-repo surfaces draw the wordmark in Inter 700/600**, not the commissioned Poppins Bold/Regular | `make_offsite_assets.py` | **High** — the LinkedIn avatar and cover carry a *different wordmark* from the website |
-| **2** | The **social card** (`og.png`) draws its own wordmark, not the commissioned vector | `make_brand_assets.py` | **High** — the card is what a shared link shows, on every platform |
+| **1** | The **off-repo surfaces draw the wordmark in Inter 700/600**, not the commissioned Poppins Bold/Regular | `scripts/make_offsite_assets.py` | **High** — the LinkedIn avatar and cover carry a *different wordmark* from the website |
+| **2** | The **social card** (`og.png`) draws its own wordmark, not the commissioned vector | `scripts/make_brand_assets.py` | **High** — the card is what a shared link shows, on every platform |
 | **3** | **No `llms.txt` on the docs site** | `docs.aware.goodciso.org/llms.txt` → 404 | Medium — the docs are the surface an assistant is most likely to be asked about |
 | **4** | **No `llms.txt` on the demo site** | `demo.aware.goodciso.org/llms.txt` → 404 | Low |
 | **5** | The **docs site's markdown twins are not indexed** by any `llms.txt` | 19 files, unreachable by path alone | Medium |
@@ -27,8 +27,8 @@ The root cause of defects 1 and 2 is the same: **the wordmark is re-implemented 
 
 **The fix:** the commissioned vector becomes the single source, and every raster surface composites *that* rather than re-drawing the text.
 
-- `make_offsite_assets.py`: the `wordmark()` function stops calling `ImageDraw.text` and instead composites the commissioned SVG, rendered at the required size. The word gap and the weights are then the commissioned ones by construction.
-- `make_brand_assets.py`: the social card composites the same SVG.
+- `scripts/make_offsite_assets.py`: the `wordmark()` function stops calling `ImageDraw.text` and instead composites the commissioned SVG, rendered at the required size. The word gap and the weights are then the commissioned ones by construction.
+- `scripts/make_brand_assets.py`: the social card composites the same SVG.
 - The social card's wordmark colour must match — currently white on navy, which the SVG's `#030712` fill would break. So the SVG needs a **colour parameter**: the paths are the source, the fill is applied at composite time.
 
 **Verification:** a new check compares the wordmark's ink profile in the LinkedIn cover against the commissioned SVG's, and fails if the letterforms differ by more than the JPEG-free tolerance.

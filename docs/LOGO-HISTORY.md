@@ -66,7 +66,7 @@ There were **three separate GoodCISO marks** before the original was restored, a
 
 **2026-05-20: an approximation of the real thing.** Someone hand-drew `favicon.svg` — correct shield shape, correct teal, but the centre dot is **teal instead of amber** and the counter is navy instead of white. It was *close*, which is worse than being obviously wrong: it looked deliberate.
 
-**2026-11-18: the original restored.** `extract_logo.py` cuts the actual artwork.
+**2026-11-18: the original restored.** `scripts/extract_logo.py` cuts the actual artwork.
 
 I verified the current mark is a faithful cut rather than another approximation:
 
@@ -124,8 +124,8 @@ The decisive measurement: the original's stems are G=14, o=20, o=22, d=30 in "Go
 
 - `assets/brand/goodciso-wordmark-vector.svg` — the wordmark as **outlined paths**, so it renders identically everywhere and does not depend on Poppins being installed.
 - `assets/brand/fonts/` — Poppins Bold, Poppins Regular, and the **OFL licence**, vendored so the rendering is reproducible and the licensing is on the record.
-- `commission_wordmark.py` — the generator. It calibrates the word gap against the original by rendering and measuring, rather than assuming a constant: the gap is placed from one rasteriser's ink measurement and verified against another, and the relationship between the placement and the rendered gap is linear, so two measurements solve it exactly.
-- `compare_wordmark.py` — the verification, which overlays the commissioned vector on the original artwork.
+- `scripts/commission_wordmark.py` — the generator. It calibrates the word gap against the original by rendering and measuring, rather than assuming a constant: the gap is placed from one rasteriser's ink measurement and verified against another, and the relationship between the placement and the rendered gap is linear, so two measurements solve it exactly.
+- `scripts/compare_wordmark.py` — the verification, which overlays the commissioned vector on the original artwork.
 
 **Measured against the original:**
 
@@ -179,7 +179,7 @@ That is a deliberate trade — live text stays selectable, crisp at any size, an
 | 1 | **Nothing to archive in the working tree — it is already clean.** I checked: of #1–#8 and #10, only the old `favicon.svg` (324 b) still exists on disk, and it is referenced by the *superseded* `goodciso-website` repo, not by the live site. Everything else exists only in git history, where it belongs. **No action needed.** | — |
 | 2 | **No action** on `Good_CISO_Wordmark.svg` — it is not in the working tree. It survives in git history, and this document is its provenance. | — |
 | 2b | **Verify the old repo cannot be redeployed.** `goodciso-website` still holds the approximation `favicon.svg` and still references it. It is superseded, but if anyone ever deploys it, GoodCISO's favicon reverts to the wrong mark. The `goodciso-web` repo is canonical; add a note to the old repo's README, or retire the repo, so the approximation cannot be redeployed. | High |
-| 3 | **Fix the extension.** `good-ciso-logo.png` is a JPEG. Rename to `.jpg` at source, or convert losslessly, so tooling that trusts the extension does not mis-handle it. `extract_logo.py` already handles it correctly — the risk is the *next* tool that trusts the extension. | Medium |
+| 3 | **Fix the extension.** `good-ciso-logo.png` is a JPEG. Rename to `.jpg` at source, or convert losslessly, so tooling that trusts the extension does not mis-handle it. `scripts/extract_logo.py` already handles it correctly — the risk is the *next* tool that trusts the extension. | Medium |
 | 4 | **Decide the wordmark question.** Either accept live text permanently and record why, or commission a proper vector wordmark from the original letterforms. Right now it is undocumented, which means it is accidental. | Medium |
 | 5 | **Extend the guard.** `qa.py` already compares assets byte-for-byte per site. Add a check that the *archived* assets are not referenced by any built page — that is how #5–#7 survived 18 months. | Medium |
 | 6 | **Record this in `docs/BRAND.md`.** The brand decision record should carry the superseded chain, not just the current state — the chain is the reason the guard exists. | Medium |

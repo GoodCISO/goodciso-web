@@ -25,7 +25,7 @@ Every brand decision below follows from that one distinction.
 
 **The source of truth for the GoodCISO mark is the original artwork:**
 `~/projects/good-ciso-logo/good-ciso-logo.png`, a 1024×1024 JPEG. The
-mark is *cut* from those pixels (`extract_logo.py`), never redrawn. Its
+mark is *cut* from those pixels (`scripts/extract_logo.py`), never redrawn. Its
 palette — teal `#00a896`, navy `#030712`, amber `#F5A623` — is recorded in
 that project's `README.md`.
 
@@ -68,7 +68,7 @@ they drift. All of them were audited on 2026-11-20 by reading the pixels
 that are actually served, not by reading a filename, and **re-verified on
 2026-11-21** the same way — the Live Audit note below records what that
 second pass changed. The two that carried the wrong thing were corrected;
-the generator that produces the assets is `make_offsite_assets.py`, which
+the generator that produces the assets is `scripts/make_offsite_assets.py`, which
 builds them from the same committed sources the website uses, so an
 off-repo surface cannot drift from the mark that ships.
 
@@ -242,7 +242,7 @@ is what actually happened.
 checked against pixels rather than asserted.
 
 The source is `~/projects/good-ciso-logo/good-ciso-logo.png` — a 1024×1024
-file that is a JPEG despite the `.png` extension. `extract_logo.py` cuts the
+file that is a JPEG despite the `.png` extension. `scripts/extract_logo.py` cuts the
 shield from it and the cut is reproducible. Re-running that cut in memory
 and comparing the result to the committed `assets/brand/goodciso-shield.png`:
 
@@ -255,7 +255,7 @@ and comparing the result to the committed `assets/brand/goodciso-shield.png`:
 | Amber dot centroid | (31.82, 34.00) in both, 66 px each |
 
 So the shipped shield is the original artwork, cut — not a redraw and not
-a vector trace. That is the claim `trace_logo.py` exists to disprove: the
+a vector trace. That is the claim `scripts/trace_logo.py` exists to disprove: the
 three SVG traces in `references/goodciso-logo-restoration.md` scored 0.33,
 0.44 and 0.41 IoU, and none of them is in the build.
 
@@ -281,7 +281,7 @@ green pixels, confirmed by reading the pixels of the served image.
    relationship between the two companies — and the favicon is what ends up
    in a browser history, a bookmark and a shared link.
 2. **GoodCISO's mark is the original artwork.** It is cut from the source
-   JPEG, never redrawn. The vector trace in `trace_logo.py` loses the
+   JPEG, never redrawn. The vector trace in `scripts/trace_logo.py` loses the
    G-shaped counter and is not used.
 3. **The favicon is on a tile.** The artwork's counter is knocked out to
    transparency for the header, so a transparent favicon would show the G
@@ -422,7 +422,7 @@ the contract; the CSS is the implementation.
 ### Regenerating the brand assets
 
 ```bash
-python3.12 make_brand_assets.py
+python3.12 scripts/make_brand_assets.py
 ```
 
 The generator needs Pillow, and headless Chrome for the AWARE set. It is

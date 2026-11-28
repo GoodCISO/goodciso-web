@@ -14,6 +14,14 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+import sys
+
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 ART = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
 NEW = Path("/Users/alfie/.hermes/profiles/designer/artifacts/wordmark-commissioned.png")

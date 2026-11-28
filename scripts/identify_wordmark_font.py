@@ -25,6 +25,13 @@ from pathlib import Path
 from PIL import Image
 import numpy as np
 
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 ART = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
 WORK = Path("/tmp/wmf")
 WORK.mkdir(parents=True, exist_ok=True)
@@ -151,7 +158,7 @@ def collect_candidates() -> list[tuple[str, str]]:
         "Gill Sans (macOS)": "/System/Library/Fonts/Supplemental/GillSans.ttc",
         "Helvetica Neue (macOS)": "/System/Library/Fonts/HelveticaNeue.ttc",
         "Optima (macOS)": "/System/Library/Fonts/Supplemental/Optima.ttc",
-        "Inter (repo)": "/Users/alfie/projects/goodciso-web/assets/brand/Inter.ttf",
+        "Inter (repo)": str(REPO_ROOT / "assets" / "brand" / "Inter.ttf"),
     }
     for label, path in system.items():
         if Path(path).exists():

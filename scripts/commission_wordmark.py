@@ -39,7 +39,14 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-ROOT = Path(__file__).resolve().parent
+
+# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+ROOT = REPO_ROOT
 BRAND = ROOT / "assets" / "brand"
 FONTS = BRAND / "fonts"
 WORK = Path("/tmp/wmf")
@@ -69,6 +76,7 @@ def ink_extent(text: str, font_path: Path, size: float) -> tuple[float, float]:
     same anti-aliasing threshold as the comparison against the original.
     """
     from PIL import Image, ImageDraw, ImageFont
+
 
     f = ImageFont.truetype(str(font_path), int(size))
     img = Image.new("L", (4000, 400), 255)

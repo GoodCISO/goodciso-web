@@ -44,11 +44,19 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 # The commissioned wordmark, rendered from the same outlines the website
-# ships. The paths are the source of truth; the colour belongs to the
+# ships. The paths are the source of truth; the colour belongs to the# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
 # surface.
 from wordmark import Wordmark  # noqa: E402
 
-ROOT = Path(__file__).parent.resolve()
+
+ROOT = REPO_ROOT
 
 
 def hex_colour(rgb: tuple[int, int, int]) -> str:

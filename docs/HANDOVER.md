@@ -401,7 +401,7 @@ The redirect table lives in `netlify_config.py` and is emitted into `deploy/redi
 
 ### Acceptance check
 
-`python3.12 acceptance.py` checks the brief's criteria against the live production sites — **94 of 94 pass**. It covers the corporate page set, the AWARE page set, the docs page set, the playground, HTTPS, security headers, robots and sitemaps on every site, every sitemap URL resolving, the contact form's registration with Netlify, and the claim discipline (that the unsupported marketing claims from the previous site are gone).
+`python3.12 scripts/acceptance.py` checks the brief's criteria against the live production sites — **94 of 94 pass**. It covers the corporate page set, the AWARE page set, the docs page set, the playground, HTTPS, security headers, robots and sitemaps on every site, every sitemap URL resolving, the contact form's registration with Netlify, and the claim discipline (that the unsupported marketing claims from the previous site are gone).
 
 **Not performed:** Lighthouse/CWV scoring against production, and an independent (axe) automated a11y audit. The manual and programmatic checks above are the evidence offered. A Lighthouse run and an axe sweep are the sensible next QA step.
 
@@ -485,7 +485,7 @@ git push origin main
 2. **The contact form was not submitted end-to-end against production.** The form is marked `data-netlify="true"` with a honeypot, which Netlify handles natively, and the markup and labels were verified — but no real submission was made, so the lead-delivery path is unproven. Submit it once from the live page before relying on it.
 3. **The old corporate site's AWS Monitor and crypto-advisory content** (`/aws-monitor`, `/services.html` as a crypto-research page) is not carried into the new site. Those URLs redirect to the closest new equivalents, but the underlying content was a separate business line and is now absent. It was deliberately not smuggled into the new corporate narrative. If it is still a live offering, it needs its own page and its own route — it is a decision, not an oversight.
 4. **Resolved — CI runs on GitHub Actions and is green.** The workflow at `.github/workflows/deploy.yml` completed the full cycle on 2026-11-17: build, QA gate, four site deploys, production verification. The host-side watcher and its launchd agent have been removed. The four sites are not linked to the repo in Netlify's own GitHub integration — that needs an interactive GitHub App authorisation — so the workflow deploys through the Netlify API instead; see §2.
-5. **Resolved — blog posts migrated.** See item 1. The source fragments remain in `/Users/alfie/projects/goodciso-website/blog/` and the migration is reproducible with `python3.12 migrate_insights.py`.
+5. **Resolved — blog posts migrated.** See item 1. The source fragments remain in `/Users/alfie/projects/goodciso-website/blog/` and the migration is reproducible with `python3.12 scripts/migrate_insights.py`.
 
 6. **`llms-full.txt` was never published.** A previous draft of this note listed it as a lost file — it never existed on the live site and the old build never emitted it. `llms.txt` and `agent-instructions.txt` were preserved correctly.
 

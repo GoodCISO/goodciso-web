@@ -36,10 +36,18 @@ the site ships, rather than a screenshot or a redrawing.
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw
 
-# The shared brand helpers live with the website's own generator, so the
+# The shared brand helpers live with the website's own generator, so the# The repo root. This script lives in scripts/, so the root is its
+# parent - and it has to be on sys.path, because sys.path[0] is now
+# scripts/ and the root modules it imports live one level up.
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+
 # mark, the type and the tile are defined in exactly one place.
 from make_brand_assets import (  # noqa: E402
     GOODCISO_NAVY,
@@ -48,7 +56,8 @@ from make_brand_assets import (  # noqa: E402
 )
 from wordmark import Wordmark  # noqa: E402
 
-ROOT = Path(__file__).parent.resolve()
+
+ROOT = REPO_ROOT
 BRAND = ROOT / "assets/brand"
 OUT = BRAND / "generated"
 
