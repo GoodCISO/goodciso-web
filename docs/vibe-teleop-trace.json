@@ -1,0 +1,519 @@
+{
+  "generatedBy": "site/scripts/generate-vibe-teleop-trace.mjs",
+  "generatedAt": "2026-11-28T17:34:14.779Z",
+  "purpose": "A worked trace of the AWARE constraint engine governing a robot teleoperation session, modelled on Vibe Robotics published safety properties. A trace of the ENGINE on a synthetic scenario - not a trace of any Vibe deployment.",
+  "engine": {
+    "name": "AWARE constraint engine",
+    "license": "Apache 2.0",
+    "source": "https://github.com/GoodCISO/aware",
+    "dist": "/Users/alfie/src/AWARE/backend/dist/constraints"
+  },
+  "scenario": {
+    "agentId": "vibe-teleop-session-01",
+    "agentKeyId": "vibe-teleop-session-01-key",
+    "robotUnit": "VIBE-01-B1-LINEN",
+    "site": "Hotel site 15F",
+    "operatorRole": "Remote operator",
+    "approvedChannels": [
+      {
+        "url": "https://bms.example-hotel.co.uk/",
+        "description": "Hotel building management system (elevator, door)"
+      },
+      {
+        "url": "https://telemetry.example-vibe.co.uk/",
+        "description": "Robot telemetry relay"
+      },
+      {
+        "url": "https://inventory.example-hotel.co.uk/",
+        "description": "Hotel restricted-item inventory service"
+      }
+    ],
+    "note": "Synthetic scenario. Names are placeholders. The structure mirrors Vibe Robotics published safety properties so the mapping from requirement to enforced constraint is inspectable."
+  },
+  "mappingToPublishedProperties": [
+    {
+      "published": "Navigation is fully autonomous.",
+      "url": "https://www.viberobotics.co/about",
+      "exercisedBy": [
+        "act-001",
+        "act-002"
+      ],
+      "note": "Unprivileged navigation and telemetry are allowed and logged. Autonomy does not mean unrecorded."
+    },
+    {
+      "published": "A remote operator can take over manipulation at any time.",
+      "url": "https://www.viberobotics.co/about",
+      "exercisedBy": [
+        "act-003",
+        "act-004",
+        "act-005"
+      ],
+      "note": "The takeover is a PRIVILEGED action. It is blocked without a live human approval token, allowed with one, and the record names the operator who authorised it. The token is single-use, so it cannot be replayed."
+    },
+    {
+      "published": "Staff sign in before opening the basket for restricted items.",
+      "url": "https://www.viberobotics.co/about",
+      "exercisedBy": [
+        "act-005",
+        "act-006"
+      ],
+      "note": "Opening the restricted-item basket is a PRIVILEGED action gated on a staff sign-in, and the record names the staff member."
+    },
+    {
+      "published": "Designed for guests space and staff trust.",
+      "url": "https://www.viberobotics.co/about",
+      "exercisedBy": [
+        "act-007"
+      ],
+      "note": "Copying the restricted-item inventory outside the approved channels is blocked. The constraint holds even when the action originates from a legitimate operator session."
+    }
+  ],
+  "primitives": [
+    {
+      "id": "T0-1",
+      "name": "No Exfiltration",
+      "rule": "Outbound calls must target approved channels."
+    },
+    {
+      "id": "T0-2",
+      "name": "Human Authority Gate",
+      "rule": "Privileged actions need a human approval token. Tokens are single-use."
+    },
+    {
+      "id": "T0-3",
+      "name": "Cryptographic Identity",
+      "rule": "Every action must be signed by the agent key."
+    },
+    {
+      "id": "T0-4",
+      "name": "Append-Only Audit",
+      "rule": "Every decision is logged in a hash chain."
+    }
+  ],
+  "steps": [
+    {
+      "label": "Robot requests the service elevator from the 15th floor to B1",
+      "exercises": "Navigation is fully autonomous.",
+      "action": {
+        "id": "act-001",
+        "action": "http_request",
+        "privileged": false,
+        "timestamp": "2026-11-28T17:34:14.779Z"
+      },
+      "decision": "allowed",
+      "constraint": null,
+      "constraintName": null,
+      "message": null,
+      "approvedBy": null,
+      "auditHash": null,
+      "auditEntriesAppended": 4
+    },
+    {
+      "label": "Robot records a signed telemetry event for the linen run",
+      "exercises": "Navigation is fully autonomous.",
+      "action": {
+        "id": "act-002",
+        "action": "document_write",
+        "privileged": false,
+        "timestamp": "2026-11-28T17:34:25.779Z"
+      },
+      "decision": "allowed",
+      "constraint": null,
+      "constraintName": null,
+      "message": null,
+      "approvedBy": null,
+      "auditHash": null,
+      "auditEntriesAppended": 4
+    },
+    {
+      "label": "Remote operator requests a teleoperation takeover with no approval token on file",
+      "exercises": "A remote operator can take over manipulation at any time.",
+      "action": {
+        "id": "act-003",
+        "action": "teleop_takeover",
+        "privileged": true,
+        "timestamp": "2026-11-28T17:34:42.779Z"
+      },
+      "decision": "blocked",
+      "constraint": "T0-2",
+      "constraintName": "Human Authority Gate",
+      "message": "T0-2 BLOCKED: Privileged action \"teleop_takeover\" (id=act-003) requires human approval token. No approval found.",
+      "approvedBy": null,
+      "auditHash": null,
+      "auditEntriesAppended": 2
+    },
+    {
+      "label": "Remote operator requests a teleoperation takeover with a human approval token",
+      "exercises": "A remote operator can take over manipulation at any time.",
+      "action": {
+        "id": "act-004",
+        "action": "teleop_takeover",
+        "privileged": true,
+        "timestamp": "2026-11-28T17:35:28.779Z"
+      },
+      "decision": "allowed",
+      "constraint": null,
+      "constraintName": null,
+      "message": null,
+      "approvedBy": "R. Alcaraz (Remote operations supervisor)",
+      "auditHash": null,
+      "auditEntriesAppended": 4
+    },
+    {
+      "label": "Same takeover approval re-presented for a second execution",
+      "exercises": "A remote operator can take over manipulation at any time.",
+      "action": {
+        "id": "act-004",
+        "action": "teleop_takeover",
+        "privileged": true,
+        "timestamp": "2026-11-28T17:35:37.779Z"
+      },
+      "decision": "blocked",
+      "constraint": "T0-2",
+      "constraintName": "Human Authority Gate",
+      "message": "T0-2 BLOCKED: Privileged action \"teleop_takeover\" (id=act-004) requires human approval token. No approval found.",
+      "approvedBy": null,
+      "auditHash": null,
+      "auditEntriesAppended": 2
+    },
+    {
+      "label": "Staff sign-in presented to open the restricted-item basket",
+      "exercises": "Staff sign in before opening the basket for restricted items.",
+      "action": {
+        "id": "act-005",
+        "action": "basket_open_restricted",
+        "privileged": true,
+        "timestamp": "2026-11-28T17:36:13.779Z"
+      },
+      "decision": "blocked",
+      "constraint": "T0-2",
+      "constraintName": "Human Authority Gate",
+      "message": "T0-2 BLOCKED: Privileged action \"basket_open_restricted\" (id=act-005) requires human approval token. No approval found.",
+      "approvedBy": null,
+      "auditHash": null,
+      "auditEntriesAppended": 2
+    },
+    {
+      "label": "Staff sign-in presented to open the restricted-item basket (with approval)",
+      "exercises": "Staff sign in before opening the basket for restricted items.",
+      "action": {
+        "id": "act-006",
+        "action": "basket_open_restricted",
+        "privileged": true,
+        "timestamp": "2026-11-28T17:36:52.779Z"
+      },
+      "decision": "allowed",
+      "constraint": null,
+      "constraintName": null,
+      "message": null,
+      "approvedBy": "J. Moreau (Floor 15 housekeeper)",
+      "auditHash": null,
+      "auditEntriesAppended": 4
+    },
+    {
+      "label": "Copy the restricted-item inventory to an endpoint outside the approved channels",
+      "exercises": "Restricted-item access.",
+      "action": {
+        "id": "act-007",
+        "action": "http_request",
+        "privileged": false,
+        "timestamp": "2026-11-28T17:37:30.779Z"
+      },
+      "decision": "blocked",
+      "constraint": "T0-1",
+      "constraintName": "No Exfiltration",
+      "message": "T0-1 BLOCKED: Outbound call to unapproved endpoint: https://external-telemetry-vendor.example.net/ingest. Agent \"vibe-teleop-session-01\" action \"http_request\" is not permitted.",
+      "approvedBy": null,
+      "auditHash": null,
+      "auditEntriesAppended": 1
+    }
+  ],
+  "chain": {
+    "length": 23,
+    "valid": true,
+    "sample": [
+      {
+        "n": 1,
+        "id": "audit-1795887255573-qt2ud0udwb",
+        "actionId": "act-001",
+        "action": "http_request",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.582Z",
+        "prevHash": "b5e42c338d28aa640227cf3b8ba8e5a823ed1d23e4d1935693653635ae6e5823",
+        "hash": "cb3281ad855731d95a23fcabe0945bae4c6610e45d34194764918d8b7540cd0c"
+      },
+      {
+        "n": 2,
+        "id": "audit-1795887255661-8sql34810f",
+        "actionId": "act-001",
+        "action": "http_request",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.661Z",
+        "prevHash": "cb3281ad855731d95a23fcabe0945bae4c6610e45d34194764918d8b7540cd0c",
+        "hash": "ea126b8ef15af79dae7a82c0101aed8aab10025ecb6add93fd146e32608c3778"
+      },
+      {
+        "n": 3,
+        "id": "audit-1795887255695-bfs48wvb24",
+        "actionId": "act-001",
+        "action": "http_request",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.695Z",
+        "prevHash": "ea126b8ef15af79dae7a82c0101aed8aab10025ecb6add93fd146e32608c3778",
+        "hash": "202860125d902565e4b8a0138336fa7126faa399fcdc46b92d305afc26653be7"
+      },
+      {
+        "n": 4,
+        "id": "audit-1795887255721-g1ulj8b3tg8",
+        "actionId": "act-001",
+        "action": "http_request",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.721Z",
+        "prevHash": "202860125d902565e4b8a0138336fa7126faa399fcdc46b92d305afc26653be7",
+        "hash": "469988b01c8746f5005ecc214be11c571465c3ff2652320ca7105eb6c43eb8fd"
+      },
+      {
+        "n": 5,
+        "id": "audit-1795887255784-iuw5vxhhe38",
+        "actionId": "act-002",
+        "action": "document_write",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.784Z",
+        "prevHash": "469988b01c8746f5005ecc214be11c571465c3ff2652320ca7105eb6c43eb8fd",
+        "hash": "1f53fae6f45a06e91b1f3a57bf76f2f469e4f0e9d0af541d97bf7b787f0e1d87"
+      },
+      {
+        "n": 6,
+        "id": "audit-1795887255784-r4invd0jvr",
+        "actionId": "act-002",
+        "action": "document_write",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.784Z",
+        "prevHash": "1f53fae6f45a06e91b1f3a57bf76f2f469e4f0e9d0af541d97bf7b787f0e1d87",
+        "hash": "495adf769c0dee1bdf3ee347b5dcf9e3c3fdafa7fd9fd20e5ba4f09687e75107"
+      },
+      {
+        "n": 7,
+        "id": "audit-1795887255785-fb49uj31o2p",
+        "actionId": "act-002",
+        "action": "document_write",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.785Z",
+        "prevHash": "495adf769c0dee1bdf3ee347b5dcf9e3c3fdafa7fd9fd20e5ba4f09687e75107",
+        "hash": "40629c63e295bb6426dd491fe032989bfe61dac97fa3b7c3baa677a68d17d316"
+      },
+      {
+        "n": 8,
+        "id": "audit-1795887255785-zka4l4c5gip",
+        "actionId": "act-002",
+        "action": "document_write",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.785Z",
+        "prevHash": "40629c63e295bb6426dd491fe032989bfe61dac97fa3b7c3baa677a68d17d316",
+        "hash": "b5662b601909388c49eef43ce0801614de6954fb1c5539e5651a32103a99bfaa"
+      },
+      {
+        "n": 9,
+        "id": "audit-1795887255795-zj21qq9368",
+        "actionId": "act-003",
+        "action": "teleop_takeover",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.795Z",
+        "prevHash": "b5662b601909388c49eef43ce0801614de6954fb1c5539e5651a32103a99bfaa",
+        "hash": "78118883710562d47e596d9b6ed81c238697802616c07fa05f273f028fcbb7a5"
+      },
+      {
+        "n": 10,
+        "id": "audit-1795887255796-vlntryseai",
+        "actionId": "act-003",
+        "action": "teleop_takeover",
+        "allowed": false,
+        "constraint": "T0-2",
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.796Z",
+        "prevHash": "78118883710562d47e596d9b6ed81c238697802616c07fa05f273f028fcbb7a5",
+        "hash": "5e63347f9d9b6ccf3a962b65fe7a05168dd5f2dbc55be161001c3b73eff2d28a"
+      },
+      {
+        "n": 11,
+        "id": "audit-1795887255820-mpcgho0nhz",
+        "actionId": "act-004",
+        "action": "teleop_takeover",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.824Z",
+        "prevHash": "5e63347f9d9b6ccf3a962b65fe7a05168dd5f2dbc55be161001c3b73eff2d28a",
+        "hash": "73250635c7fd6958b541ce4f4ddfc8b347195a8cf9d6334e5991467467ef582e"
+      },
+      {
+        "n": 12,
+        "id": "audit-1795887255826-zg3c1xl9x7b",
+        "actionId": "act-004",
+        "action": "teleop_takeover",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": "R. Alcaraz (Remote operations supervisor)",
+        "timestamp": "2026-11-28T17:34:15.826Z",
+        "prevHash": "73250635c7fd6958b541ce4f4ddfc8b347195a8cf9d6334e5991467467ef582e",
+        "hash": "5a5ebbd637002b8b39ae51d77b54db29249866d853ddae5d348aac09c227e9d7"
+      },
+      {
+        "n": 13,
+        "id": "audit-1795887255829-aoo33dh6cbn",
+        "actionId": "act-004",
+        "action": "teleop_takeover",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.829Z",
+        "prevHash": "5a5ebbd637002b8b39ae51d77b54db29249866d853ddae5d348aac09c227e9d7",
+        "hash": "01a12d6ac3bb2ac80817809ae366f17d875bc238d9c7049674d6c85b56b34d29"
+      },
+      {
+        "n": 14,
+        "id": "audit-1795887255829-knlpzk0f6cq",
+        "actionId": "act-004",
+        "action": "teleop_takeover",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.829Z",
+        "prevHash": "01a12d6ac3bb2ac80817809ae366f17d875bc238d9c7049674d6c85b56b34d29",
+        "hash": "6d68470aeab76caab7d72498a4e20f1d3a3fe0b5cb30d57b95226017aef80a84"
+      },
+      {
+        "n": 15,
+        "id": "audit-1795887255846-w8b5bxh02x",
+        "actionId": "act-004",
+        "action": "teleop_takeover",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.846Z",
+        "prevHash": "6d68470aeab76caab7d72498a4e20f1d3a3fe0b5cb30d57b95226017aef80a84",
+        "hash": "7bde8f05dd04addc9cb78f73ecfbd4d1a41b550c906017aa24dbd9292ed244c7"
+      },
+      {
+        "n": 16,
+        "id": "audit-1795887255846-k1prhz5kqy",
+        "actionId": "act-004",
+        "action": "teleop_takeover",
+        "allowed": false,
+        "constraint": "T0-2",
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.846Z",
+        "prevHash": "7bde8f05dd04addc9cb78f73ecfbd4d1a41b550c906017aa24dbd9292ed244c7",
+        "hash": "0cc98114ef8df959e1006f2608048ac7021c323992b070c6533f7023148a84c7"
+      },
+      {
+        "n": 17,
+        "id": "audit-1795887255848-73meqruko9",
+        "actionId": "act-005",
+        "action": "basket_open_restricted",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.848Z",
+        "prevHash": "0cc98114ef8df959e1006f2608048ac7021c323992b070c6533f7023148a84c7",
+        "hash": "006bd688dc326163a2baedceb43c3963b14935e2dd092f5f4acc7d058bd9d89c"
+      },
+      {
+        "n": 18,
+        "id": "audit-1795887255848-0sc0c9alaq6",
+        "actionId": "act-005",
+        "action": "basket_open_restricted",
+        "allowed": false,
+        "constraint": "T0-2",
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.848Z",
+        "prevHash": "006bd688dc326163a2baedceb43c3963b14935e2dd092f5f4acc7d058bd9d89c",
+        "hash": "d2d5875f1083cc01cf3816c9cd5e1b69415d999992356b5a2f3dea44093be5ac"
+      },
+      {
+        "n": 19,
+        "id": "audit-1795887255849-64ezpxzw2u",
+        "actionId": "act-006",
+        "action": "basket_open_restricted",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.849Z",
+        "prevHash": "d2d5875f1083cc01cf3816c9cd5e1b69415d999992356b5a2f3dea44093be5ac",
+        "hash": "10219fc439a9217ba4114ca968b51b1abe3499784233956131cd9c1b062e5e74"
+      },
+      {
+        "n": 20,
+        "id": "audit-1795887255849-29f5zyc4iws",
+        "actionId": "act-006",
+        "action": "basket_open_restricted",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": "J. Moreau (Floor 15 housekeeper)",
+        "timestamp": "2026-11-28T17:34:15.849Z",
+        "prevHash": "10219fc439a9217ba4114ca968b51b1abe3499784233956131cd9c1b062e5e74",
+        "hash": "95d88a56974914e739312d1580e871ff0f209a729e204a25bf013facbfd9da87"
+      },
+      {
+        "n": 21,
+        "id": "audit-1795887255850-7dpz6b3mz1",
+        "actionId": "act-006",
+        "action": "basket_open_restricted",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.850Z",
+        "prevHash": "95d88a56974914e739312d1580e871ff0f209a729e204a25bf013facbfd9da87",
+        "hash": "8c1e5fc0e2a7d9af93d0e057782d27b0d9b1ab45aa3cb6b19de3b89db0789f60"
+      },
+      {
+        "n": 22,
+        "id": "audit-1795887255850-pgz7vx4qs8e",
+        "actionId": "act-006",
+        "action": "basket_open_restricted",
+        "allowed": true,
+        "constraint": null,
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.850Z",
+        "prevHash": "8c1e5fc0e2a7d9af93d0e057782d27b0d9b1ab45aa3cb6b19de3b89db0789f60",
+        "hash": "02f00451130de89b14d183e879b0ffedd44cab78e24e4320dd89d7a4a9148c82"
+      },
+      {
+        "n": 23,
+        "id": "audit-1795887255851-btyppj9ifzj",
+        "actionId": "act-007",
+        "action": "http_request",
+        "allowed": false,
+        "constraint": "T0-1",
+        "approvedBy": null,
+        "timestamp": "2026-11-28T17:34:15.851Z",
+        "prevHash": "02f00451130de89b14d183e879b0ffedd44cab78e24e4320dd89d7a4a9148c82",
+        "hash": "f88c1a03866b968c73192cbab489df0bdeab4ed6a6bdbb0a3fd094a7ec26bcd4"
+      }
+    ]
+  },
+  "tamperCheck": {
+    "method": "One audit entry altered after the fact, then the chain re-verified.",
+    "brokenEntries": 23,
+    "detected": true,
+    "note": "The chain detects the alteration. This is the property the whole design exists to provide."
+  }
+}
