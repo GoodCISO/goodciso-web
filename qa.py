@@ -330,13 +330,6 @@ def check_llms_files() -> list[str]:
     """
     errors: list[str] = []
 
-    # The site each llms.txt describes, so the links are resolved against
-    # the right build.
-    targets = {
-        "corporate": "corporate",
-        "aware": "aware",
-    }
-
     # SITE_ROOTS holds full origins; the regex captures a bare host.
     # Compare on the host alone, or the lookup never matches and the
     # check passes vacuously.
@@ -344,9 +337,14 @@ def check_llms_files() -> list[str]:
         v.split("//", 1)[-1].strip("/"): k for k, v in SITE_ROOTS.items()
     }
 
-    for site, build in targets.items():
+    # Every site that ships one.
+    for build in ("corporate", "aware", "docs", "demo"):
         path = DIST / build / "llms.txt"
         if not path.exists():
+            errors.append(
+                f"{build}/llms.txt is missing - every site ships one, "
+                "because each answers a different question"
+            )
             continue
         text = path.read_text(errors="ignore")
         # The path must not swallow the backtick that closes an inline

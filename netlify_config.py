@@ -59,6 +59,15 @@ CORPORATE_REDIRECTS = [
 # machine is a file that silently disappears from production.
 CORPORATE_PRESERVED = ["llms.txt", "agent-instructions.txt", "security.txt"]
 
+# Each site's llms.txt, and where its source lives. The corporate one is
+# already in CORPORATE_PRESERVED, because it ships the whole file.
+SITE_LLMS = {
+    "corporate": "llms.txt",
+    "aware": "llms-aware.txt",
+    "docs": "llms-docs.txt",
+    "demo": "llms-demo.txt",
+}
+
 # RFC 8461 (MTA-STS). The DNS TXT record for _mta-sts.goodciso.org says
 # `v=STSv1; id=20260810232500Z` and the policy must be fetched from
 # mta-sts.goodciso.org/.well-known/mta-sts.txt — that hostname is a CNAME to
@@ -270,18 +279,26 @@ def main():
             (d / f).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
             copied.append(f)
 
-    # The AWARE product site gets its own llms.txt. The corporate one
-    # describes the COMPANY; a developer asking an assistant about AWARE
-    # needs the PRODUCT's guidance - what it does, what it does not do,
-    # and how not to misrepresent it. The two answer different questions,
-    # and a single file cannot answer both.
-    aware_llms = ROOT / "assets" / "site" / "llms-aware.txt"
-    aware_dir = DIST / "aware"
-    if aware_llms.exists() and aware_dir.exists():
-        (aware_dir / "llms.txt").write_text(
-            aware_llms.read_text(encoding="utf-8"), encoding="utf-8"
-        )
-        copied.append("aware/llms.txt")
+    # Each site gets its OWN llms.txt, because each answers a different
+    # question and one file cannot answer all of them:
+    #
+    #   corporate  the COMPANY - what GoodCISO is and what it does
+    #   aware      the PRODUCT - what AWARE does, and what it does not
+    #   docs       the DEVELOPER SURFACE - install, API, and the same
+    #              honesty about the roadmap
+    #   demo       the SIMULATION - and the fact that it is one
+    #
+    # A developer asking an assistant about AWARE must not be answered
+    # with the corporate framing, and an assistant summarising the
+    # playground must not be left to guess whether it is a simulation.
+    for site_key, src_name in SITE_LLMS.items():
+        src = ROOT / "assets" / "site" / src_name
+        site_dir = DIST / site_key
+        if src.exists() and site_dir.exists():
+            (site_dir / "llms.txt").write_text(
+                src.read_text(encoding="utf-8"), encoding="utf-8"
+            )
+            copied.append(f"{site_key}/llms.txt")
     # .well-known/security.txt — RFC 9116. A security company that drops its
     # own disclosure contact has a credibility problem, and security researchers
     # look for it first.

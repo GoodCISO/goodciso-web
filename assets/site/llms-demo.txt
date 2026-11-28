@@ -1,0 +1,37 @@
+# AWARE interactive playground
+
+> **This is a simulation.** Every decision shown in the playground is computed by a *model* of AWARE's policy semantics. It is not produced by a running AWARE instance, and it is not connected to any customer environment. The decision vocabulary, the reasons and the evaluation order match the shipped engine. Nothing here describes anything that actually happened.
+
+## What it shows
+
+Seven scenarios, each walked through the same panel: the agent identity, the requested action, the delegated authority, the applicable constraints, the policy evaluation, the decision, and the evidence that would be written.
+
+The scenarios are:
+
+1. **An agent requests access to customer PII.**
+2. **A child agent attempts to exceed its delegated authority.**
+3. **A parent agent is compromised and revoked.**
+4. **A revoked agent attempts another operation.**
+5. **An agent requests an unauthorised infrastructure change.**
+6. **An operation uses an expired approval.**
+7. **An execution attempt encounters changed target state** — the relevant functionality is not implemented, and the scenario is labelled as such rather than pretending otherwise.
+
+The decision vocabulary is the real one: `ALLOW`, `DENY`, `AUDIT` and `NO_POLICY`, each with a stated reason.
+
+## What it is not
+
+- **Not a live instance.** No AWARE server is running behind it.
+- **Not connected to any customer environment.** No real system, credential or data is involved.
+- **Not a demonstration of execution verification.** AWARE authorises an action before it runs; it does not observe the target afterwards. Where a scenario reaches that boundary, the playground says so.
+
+For what AWARE actually implements, and what it does not, see the Trust Centre at `https://aware.goodciso.org/trust-centre/` and the capability register that governs it.
+
+## Pages
+
+- [The playground](https://demo.aware.goodciso.org/): the interactive scenarios, in the browser.
+- [Markdown rendering](https://demo.aware.goodciso.org/index.md): the same content as text, with `Content-Type: text/markdown`.
+
+## Elsewhere
+
+- [Product site](https://aware.goodciso.org/) · [Documentation](https://docs.aware.goodciso.org/) · [Trust Centre](https://aware.goodciso.org/trust-centre/)
+- [Source](https://github.com/GoodCISO/aware) · [npm](https://www.npmjs.com/package/@goodciso/aware)
