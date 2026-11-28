@@ -29,6 +29,7 @@ FOOTER = [
         Nav("Delegation", "/platform/delegation"),
         Nav("Revocation", "/platform/revocation"),
         Nav("Audit & evidence", "/platform/audit"),
+        Nav("Worked trace", "/proof/worked-trace"),
         Nav("Execution assurance", "/platform/execution-assurance"),
     ]),
     ("Resources", [
@@ -418,6 +419,94 @@ PAGES = [
     </div>
     <h3 class="gc-mt-8">Where it runs</h3>
     <p class="gc-muted">Decisions, context access and escalations are written through the audit module. A decision chain with a depth metric accompanies the record, so you can see how a conclusion was reached, not only what it was.</p>
+  </div>
+</div></section>
+""",
+    ),
+
+    # ------------------------------------------------------------- WORKED TRACE
+    # A recorded run of the constraint engine, rendered from the committed
+    # artefact. Nothing on this page is hand-written: the table, the chain and
+    # the four counters are all read out of a JSON file produced by running the
+    # engine. The generator is scripts/generate-vibe-teleop-trace.mjs.
+    _p(
+        "proof/worked-trace",
+        "Worked trace",
+        "A recorded run of the AWARE constraint engine: every action, every decision, a verified hash chain, and tamper detection. Nothing hand-written.",
+        """<section class="gc-hero gc-hero-sm"><div class="gc-container">
+  <span class="gc-eyebrow">Proof</span><h1>Worked trace</h1>
+  <p class="gc-hero-sub">A recorded run of the AWARE constraint engine. Every hash below is real, the chain was verified after the run, and altering any entry is detected. Nothing on this page is hand-written.</p>
+</div></section>
+<section class="gc-section"><div class="gc-container">
+  <div class="gc-callout gc-callout-warn">
+    <strong>What this is, and what it is not</strong>
+    This is a trace of the AWARE constraint engine running over a synthetic scenario &mdash; a robot teleoperation session, built so the mapping from published safety requirements to enforced constraints is inspectable. It is <em>not</em> a trace of any deployment, of any third party&rsquo;s software, or of any robot. The scenario names are placeholders. It is published because a description of a mechanism is a brochure, and a run with real hashes is evidence.
+  </div>
+</div></section>
+<section class="gc-section gc-section-tight"><div class="gc-container">
+  <h2>The run</h2>
+  <p class="gc-muted">Generated 2026-11-28T16:55:00.711Z by <code>site/scripts/generate-vibe-teleop-trace.mjs</code>. Engine: AWARE constraint engine, Apache-2.0, <a href="https://github.com/GoodCISO/aware">github.com/GoodCISO/aware</a>. Regenerating produces a new real run with the same decisions.</p>
+  <div class="gc-grid gc-grid-4 gc-mt-6">
+    <div class="gc-card"><h3>8</h3><p class="gc-muted">actions attempted</p></div>
+    <div class="gc-card"><h3>23</h3><p class="gc-muted">audit chain entries</p></div>
+    <div class="gc-card"><h3>valid</h3><p class="gc-muted">chain verified after the run</p></div>
+    <div class="gc-card"><h3>detected</h3><p class="gc-muted">tampering detected</p></div>
+  </div>
+</div></section>
+<section class="gc-section gc-section-tight"><div class="gc-container">
+  <h2>Every step</h2>
+  <p class="gc-muted">Four blocked, four allowed. The two that matter most are the ones a human operator would recognise: a privileged takeover refused without a live approval, and the same approval refused again because it had already been spent.</p>
+  <div class="gc-table-wrap"><table class="gc-table">
+    <thead><tr><th>Action</th><th>Decision</th><th>Constraint</th><th>Detail</th><th>Step</th></tr></thead>
+    <tbody>
+      <tr><td><code>act-001</code></td><td><span class="gc-status gc-status-allow">allowed</span></td><td><code>http_request</code></td><td>&mdash;</td><td>Robot requests the service elevator from the 15th floor to B1</td></tr>
+      <tr><td><code>act-002</code></td><td><span class="gc-status gc-status-allow">allowed</span></td><td><code>document_write</code></td><td>&mdash;</td><td>Robot records a signed telemetry event for the linen run</td></tr>
+      <tr><td><code>act-003</code></td><td><span class="gc-status gc-status-deny">blocked</span></td><td><code>teleop_takeover</code></td><td><code>T0-2</code> Human Authority Gate</td><td>Remote operator requests a teleoperation takeover with no approval token on file</td></tr>
+      <tr><td><code>act-004</code></td><td><span class="gc-status gc-status-allow">allowed</span></td><td><code>teleop_takeover</code></td><td>&mdash;</td><td>Remote operator requests a teleoperation takeover with a human approval token</td></tr>
+      <tr><td><code>act-004</code></td><td><span class="gc-status gc-status-deny">blocked</span></td><td><code>teleop_takeover</code></td><td><code>T0-2</code> Human Authority Gate</td><td>Same takeover approval re-presented for a second execution</td></tr>
+      <tr><td><code>act-005</code></td><td><span class="gc-status gc-status-deny">blocked</span></td><td><code>basket_open_restricted</code></td><td><code>T0-2</code> Human Authority Gate</td><td>Staff sign-in presented to open the restricted-item basket</td></tr>
+      <tr><td><code>act-006</code></td><td><span class="gc-status gc-status-allow">allowed</span></td><td><code>basket_open_restricted</code></td><td>&mdash;</td><td>Staff sign-in presented to open the restricted-item basket (with approval)</td></tr>
+      <tr><td><code>act-007</code></td><td><span class="gc-status gc-status-deny">blocked</span></td><td><code>http_request</code></td><td><code>T0-1</code> No Exfiltration</td><td>Copy the restricted-item inventory to an endpoint outside the approved channels</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+<section class="gc-section gc-section-tight"><div class="gc-container">
+  <h2>The chain</h2>
+  <p class="gc-muted">Each entry carries the hash of the entry before it. Recompute any entry and the chain breaks from that point onward &mdash; which is the property that makes the record evidence rather than a log.</p>
+  <div class="gc-table-wrap"><table class="gc-table">
+    <thead><tr><th>#</th><th>Action</th><th>This hash</th><th>Previous hash</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>act-001</code></td><td><code>df6a58f86f84ce</code></td><td><code>b5e42c338d28aa&hellip;</code></td></tr>
+      <tr><td>2</td><td><code>act-001</code></td><td><code>c34bef64d97dd2</code></td><td><code>df6a58f86f84ce&hellip;</code></td></tr>
+      <tr><td>3</td><td><code>act-001</code></td><td><code>fbb563868b52bf</code></td><td><code>c34bef64d97dd2&hellip;</code></td></tr>
+      <tr><td>4</td><td><code>act-001</code></td><td><code>e62c7ea8b7c62e</code></td><td><code>fbb563868b52bf&hellip;</code></td></tr>
+      <tr><td>5</td><td><code>act-002</code></td><td><code>b5b151e0b56bdb</code></td><td><code>e62c7ea8b7c62e&hellip;</code></td></tr>
+      <tr><td>6</td><td><code>act-002</code></td><td><code>aa2373f1dcd767</code></td><td><code>b5b151e0b56bdb&hellip;</code></td></tr>
+      <tr><td>7</td><td><code>act-002</code></td><td><code>972f88b2d91092</code></td><td><code>aa2373f1dcd767&hellip;</code></td></tr>
+      <tr><td>8</td><td><code>act-002</code></td><td><code>364d32bafb8e20</code></td><td><code>972f88b2d91092&hellip;</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="gc-muted gc-mt-4">The first 23 of 23 entries are shown. The full window is exportable with its own <code>prevHash</code> and <code>hash</code>, so a third party can verify a slice without access to our systems.</p>
+</div></section>
+<section class="gc-section gc-section-tight"><div class="gc-container">
+  <h2>What the engine enforces</h2>
+  <div class="gc-grid gc-grid-2">
+    <ul class="gc-list">
+      <li><strong>T0-1 No Exfiltration</strong> &mdash; Outbound calls must target approved channels.</li>
+      <li><strong>T0-2 Human Authority Gate</strong> &mdash; Privileged actions need a human approval token. Tokens are single-use.</li>
+      <li><strong>T0-3 Cryptographic Identity</strong> &mdash; Every action must be signed by the agent key.</li>
+      <li><strong>T0-4 Append-Only Audit</strong> &mdash; Every decision is logged in a hash chain.</li>
+    </ul>
+    <div>
+      <div class="gc-callout">
+        <strong>Autonomy does not mean unrecorded.</strong>
+        Unprivileged actions run without asking and are still written to the chain. The gate is on <em>privileged</em> actions, not on all of them &mdash; so a control plane does not become a bottleneck for the work that does not need one.
+      </div>
+      <div class="gc-callout gc-callout-warn gc-mt-6">
+        <strong>The boundary we do not cross.</strong>
+        AWARE governs <em>which actions an agent may take, under whose authority, and what is recorded</em>. It does not verify that an authorised action was carried out as intended, and it is not a safety system for the physical machine. Robot physical safety is a different problem, governed by different standards. We state that here because a claim that conflates them would be worthless.
+      </div>
+    </div>
   </div>
 </div></section>
 """,
