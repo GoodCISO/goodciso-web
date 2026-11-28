@@ -751,6 +751,15 @@ def check_brand(site: str) -> list[str]:
                     '"Good CISO". The corporate wordmark is "Good" in the '
                     "heavier weight plus CISO in caps."
                 )
+            # The commissioned vector wordmark. The corporate header
+            # must carry the GoodCISO wordmark as an asset, not as
+            # live text in whatever font the browser happens to have.
+            if "goodciso-wordmark-vector.svg" not in anchor:
+                errors.append(
+                    f"corporate: {rel} — the header wordmark is not the "
+                    "commissioned GoodCISO vector. The lockup must be the "
+                    "same on every surface, not live text in a system font."
+                )
         else:
             if "goodciso-shield" in anchor:
                 errors.append(
@@ -762,6 +771,12 @@ def check_brand(site: str) -> list[str]:
                 errors.append(
                     f"{site}: {rel} — the header wordmark is the corporate "
                     '"Good CISO" wordmark. The product sites carry "AWARE".'
+                )
+            if "goodciso-wordmark-vector.svg" in anchor:
+                errors.append(
+                    f"{site}: {rel} — the header carries the corporate "
+                    "wordmark vector. The product sites carry AWARE's own "
+                    "mark, never the company's."
                 )
 
     return errors

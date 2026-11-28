@@ -171,14 +171,39 @@ def main() -> int:
 
         # 11. The corporate header wordmark reading "AWARE". A guard that
         #     only checked the glyph would pass this.
+        #
+        #     The wordmark is now the commissioned vector, with the live
+        #     text behind it as the accessible name. The guard checks for
+        #     the class "gc-wordmark-good", so the fixture has to corrupt
+        #     that - replacing the old live-text span was a no-op once the
+        #     wordmark became an <img>, and the guard correctly reported
+        #     nothing.
         corp_index.write_text(
             corp_html.replace(
-                '<span class="gc-wordmark"><span class="gc-wordmark-good">Good</span> CISO</span>',
+                '<span class="gc-wordmark-good">Good</span> CISO',
                 "AWARE",
             )
         )
         corporate_fails("corporate header wordmark reads AWARE")
         corp_index.write_text(corp_html)
+
+        # 11b. The corporate header wordmark reverted to live text in a
+        #      system font, instead of the commissioned vector. A guard
+        #      that only checked the WORDMARK TEXT would pass this - the
+        #      words would still read "Good CISO".
+        corp_index.write_text(
+            corp_html.replace(
+                '<img class="gc-wordmark-art" '
+                'src="/assets/goodciso-wordmark-vector.svg" alt="" '
+                'width="381" height="55">',
+                "",
+            )
+        )
+        corporate_fails("corporate header wordmark is not the commissioned vector")
+        corp_index.write_text(corp_html)
+
+        # 11c. An AWARE site carrying the corporate wordmark vector is
+        #      tested below, where the AWARE page is already loaded.
 
         # 12. The corporate header with no mark at all, while the FOOTER
         #     keeps a correct one. This is the case that proves the check
@@ -221,6 +246,32 @@ def main() -> int:
             print("  FAIL  AWARE header carries the corporate shield: "
                   "the guard reported nothing")
             failures.append("aware header shield")
+        aware_index.write_text(aware_html)
+
+        # 11c. An AWARE site carrying the corporate wordmark vector. The
+        #      product sites must carry AWARE's own mark, never the
+        #      company's. A guard that only checked the SHIELD would pass
+        #      this - the shield would still be AWARE's.
+        # The product sites' wordmark is the bare text "AWARE" after the
+        # inline SVG - there is no gc-wordmark wrapper there - so the
+        # corporate vector is injected directly into the anchor.
+        aware_index.write_text(
+            aware_html.replace(
+                'aria-label="AWARE — by GoodCISO, home">',
+                'aria-label="AWARE — by GoodCISO, home">'
+                '<img class="gc-wordmark-art" '
+                'src="/assets/goodciso-wordmark-vector.svg" alt="">',
+                1,
+            )
+        )
+        aware_errors = qa.check_brand("aware")
+        if aware_errors:
+            print("  PASS  AWARE site carries the corporate wordmark vector")
+            print(f"          -> {aware_errors[0]}")
+        else:
+            print("  FAIL  AWARE site carries the corporate wordmark vector: "
+                  "the guard reported nothing")
+            failures.append("aware wordmark vector")
         aware_index.write_text(aware_html)
     finally:
         shutil.rmtree(DIST, ignore_errors=True)
