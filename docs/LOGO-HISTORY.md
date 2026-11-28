@@ -112,11 +112,43 @@ So this is not lettering that was ever drawn — it is Matplotlib's own default 
 
 Same words; different letterforms, different weighting, different spacing. The vector is an artefact of a chart, not a wordmark.
 
-### The wordmark's true state
+### The commissioned wordmark — 2026-11-28
 
-**There is no vector of the original's lettering anywhere.** The source is a JPEG. What ships on goodciso.org today is live text — `Good` in the bold weight, `CISO` in caps, set by the site's font stack.
+The vector has now been commissioned and shipped.
 
-That is a deliberate trade: selectable, crisp at any size, and it gives the accessible name for free. But it is an **interpretation** of the original letterforms, not a reproduction. The original artwork remains the only authority on the wordmark's shape, and the live text is the closest faithful rendering available without commissioning a vector.
+**The typeface was identified by measurement, not by eye.** Every candidate geometric sans was rendered as a two-weight lockup — a heavy weight for "Good", a lighter one for "CISO" — and scored against the original on three independent axes: the normalised per-letter width profile, the vertical stem thickness of each letter, and the cap height and word gap. **Poppins Bold + Poppins Regular won by a wide margin**, and Poppins occupied every place on the leaderboard of 9 lockups across 15 families.
+
+The decisive measurement: the original's stems are G=14, o=20, o=22, d=30 in "Good" against C=9, S=9, O=10 in "CISO". "Good" is genuinely heavier, and only a two-weight lockup reproduces that — Poppins Bold gives o=21, d=28, and Poppins Regular gives C=8, S=9, O=8.
+
+**How it is built:**
+
+- `assets/brand/goodciso-wordmark-vector.svg` — the wordmark as **outlined paths**, so it renders identically everywhere and does not depend on Poppins being installed.
+- `assets/brand/fonts/` — Poppins Bold, Poppins Regular, and the **OFL licence**, vendored so the rendering is reproducible and the licensing is on the record.
+- `commission_wordmark.py` — the generator. It calibrates the word gap against the original by rendering and measuring, rather than assuming a constant: the gap is placed from one rasteriser's ink measurement and verified against another, and the relationship between the placement and the rendered gap is linear, so two measurements solve it exactly.
+- `compare_wordmark.py` — the verification, which overlays the commissioned vector on the original artwork.
+
+**Measured against the original:**
+
+| | Original artwork | Commissioned |
+|---|---|---|
+| Normalised per-letter width | — | **0.71% mean difference, 2.1% max** |
+| Word gap, as a share of ink height | 20.3% | **20.7%** (calibrated to 20.34%) |
+| Letters | 8 | 8 |
+| Ink colour | navy `#030712` | navy `#030712` |
+
+**On the site:** the vector renders in the header and the footer, with the live text behind it as the accessible name — not a fallback, but what a screen reader announces and what a copy operation selects. The accessible name remains "Good CISO".
+
+**Three corrections the commissioning exposed**, each of which had silently corrupted the earlier measurements:
+
+1. **The threshold was measuring the background as ink.** The artwork's background is `(254,254,254)`, which sums to 762 — above the 620 threshold that was being used. Every earlier measurement of the original was therefore wrong.
+2. **The SVG's first render was a filled blob.** `SVGPathPen` emits raw font units; the scale and the baseline offset have to be applied to the *path*, not only accounted for in the viewBox.
+3. **The word gap is a gap between ink, not between advance widths.** The advance width includes the side bearing of the final "d" and the leading side bearing of the "C", which together accounted for a 37% gap where the original has 20%.
+
+### A second original mark
+
+`logo.png` in the same folder is **not** a variant of `good-ciso-logo.png`. It is a different lockup: a **gold** shield with a G, and the wordmark beside it rather than beneath it. Its wordmark core measures `(8, 20, 28)` — true navy `#030712` — where the stacked file's wordmark measures `(51, 76, 80)`, a teal-grey.
+
+The two files' normalised per-letter widths agree to **0.8%**, which confirms they are one typeface. The stacked file is the one the site uses; the gold lockup is a second original, recorded here and not shipped. It is the only GoodCISO mark that pairs a gold mark with the wordmark, and it may be worth revisiting as a commemorative or anniversary variant.
 
 **The open decision, now properly scoped:** whether to accept live text permanently, or commission a vector wordmark traced from the original artwork and set in a matching geometric sans. The second is a small piece of work — the original's letterforms are legible in the artwork — and it would make the lockup consistent across every surface, including the favicon and the off-repo cards, which today have to use the raster.
 

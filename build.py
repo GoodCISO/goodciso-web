@@ -117,7 +117,22 @@ GOODCISO_LOGO = (
 # heavier weight and "CISO" in caps — matching the source artwork. It is
 # live text so it stays selectable and crisp, and it carries the
 # accessible name.
-GOODCISO_WORDMARK = '<span class="gc-wordmark"><span class="gc-wordmark-good">Good</span> CISO</span>' 
+GOODCISO_WORDMARK = (
+    # The commissioned vector wordmark, so the lockup is the same on every
+    # surface - the header, the footer, the favicon tile, the off-repo
+    # cards - and does not depend on a font being installed.
+    #
+    # The live text below it is not a fallback: it is the accessible
+    # name and the selectable copy, and it is hidden from the visual
+    # layer so the vector is what is seen.
+    '<span class="gc-wordmark">'
+    '<img class="gc-wordmark-art" src="/assets/goodciso-wordmark-vector.svg" '
+    'alt="" width="381" height="55">'
+    '<span class="gc-wordmark-text">'
+    '<span class="gc-wordmark-good">Good</span> CISO'
+    "</span>"
+    "</span>"
+)
 
 
 def brand_css_for(site: Site) -> str:
@@ -150,6 +165,21 @@ body { font-feature-settings: "cv02","cv03","cv04","ss01"; }
   white-space: nowrap;
 }
 .gc-wordmark-good { font-weight: var(--gc-weight-bold); }
+
+/* The commissioned vector wordmark, with the live text behind it as the
+   accessible name. The text is not a fallback - it is what a screen
+   reader announces and what a copy operation selects. */
+.gc-wordmark { position: relative; display: inline-flex; align-items: center; }
+.gc-wordmark-art { height: 1.35rem; width: auto; display: block; }
+.gc-wordmark-text {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .gc-logo-mark { flex-shrink: 0; width: auto; height: 30px; }
 :root {
   --gc-header-h: 72px;

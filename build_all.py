@@ -41,6 +41,13 @@ def write_site(site: Site, pages: list[Page], extra_assets: dict[str, str] | Non
     for asset in B.BRAND_DIR.glob("goodciso-*.png"):
         shutil.copy(asset, out / "assets" / asset.name)
 
+    # The commissioned vector wordmark. It is the corporate site's lockup
+    # and it must render identically everywhere, so it ships as a vector
+    # rather than as live text in a font.
+    wordmark = B.BRAND_DIR / "goodciso-wordmark-vector.svg"
+    if wordmark.exists():
+        shutil.copy(wordmark, out / "assets" / "goodciso-wordmark-vector.svg")
+
     # Favicon — per site. The AWARE shield-and-checkmark is AWARE's mark
     # and must never be served on the corporate site: a corporate favicon
     # that is the product's logo misrepresents the relationship between
