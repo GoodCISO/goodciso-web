@@ -61,6 +61,14 @@ jobs:
         # the QA gate looked at JavaScript, so the build stayed green.
         run: python3.12 test_javascript.py
 
+      - name: Prove the raster surfaces carry the commissioned wordmark
+        # The social card and the LinkedIn cover each used to re-draw
+        # "Good CISO" in the brand's UI font while the website carried the
+        # commissioned Poppins pair, so a shared link showed a different
+        # lockup from the page it linked to. This compares each surface's
+        # letterforms against the commissioned vector's.
+        run: python3.12 test_wordmark_surfaces.py
+
       - name: Prove the checks can fail
         # A check that cannot fail is not a check. The brand guard in
         # qa.py is what stops AWARE's mark being served on goodciso.org

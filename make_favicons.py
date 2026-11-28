@@ -30,6 +30,10 @@ from PIL import Image
 BRAND = Path(__file__).resolve().parent / "assets/brand"
 SHIELD = BRAND / "goodciso-shield.png"
 
+# The commissioned wordmark, in the brand navy. The SVG carries a fill
+# PLACEHOLDER because the colour belongs to the surface.
+WORDMARK_FILL = "#030712"
+
 NAVY = (3, 7, 18)  # #030712 - GoodCISO's navy, the established brand colour
 
 # The tile's corner radius, as a fraction of its side. Matches the AWARE

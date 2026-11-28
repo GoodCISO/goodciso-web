@@ -44,9 +44,19 @@ def write_site(site: Site, pages: list[Page], extra_assets: dict[str, str] | Non
     # The commissioned vector wordmark. It is the corporate site's lockup
     # and it must render identically everywhere, so it ships as a vector
     # rather than as live text in a font.
+    # The commissioned wordmark. The SVG carries a FILL PLACEHOLDER,
+    # because the paths are the source of truth but the colour belongs to
+    # the surface: the site and the favicon tile use the brand navy, and
+    # the social card and the LinkedIn cover set it in white on a dark
+    # ground.
     wordmark = B.BRAND_DIR / "goodciso-wordmark-vector.svg"
     if wordmark.exists():
-        shutil.copy(wordmark, out / "assets" / "goodciso-wordmark-vector.svg")
+        (out / "assets" / "goodciso-wordmark-vector.svg").write_text(
+            wordmark.read_text(encoding="utf-8").replace(
+                "__GC_WORDMARK_FILL__", "#030712"
+            ),
+            encoding="utf-8",
+        )
 
     # Favicon — per site. The AWARE shield-and-checkmark is AWARE's mark
     # and must never be served on the corporate site: a corporate favicon

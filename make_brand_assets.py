@@ -43,7 +43,17 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+# The commissioned wordmark, rendered from the same outlines the website
+# ships. The paths are the source of truth; the colour belongs to the
+# surface.
+from wordmark import Wordmark  # noqa: E402
+
 ROOT = Path(__file__).parent.resolve()
+
+
+def hex_colour(rgb: tuple[int, int, int]) -> str:
+    """An RGB tuple as a CSS hex colour, for the wordmark renderer."""
+    return "#%02X%02X%02X" % rgb
 BRAND_DIR = ROOT / "assets/brand"
 
 # The brand palette. GoodCISO's colours come from the original artwork's
@@ -215,16 +225,17 @@ def social_card(
     card.paste(badge.convert("RGB"), (margin, margin), badge)
     d = ImageDraw.Draw(card)
 
-    # The wordmark, set large. "Good" heavier, "CISO" in caps, matching
-    # the artwork and the header lockup: the header renders "Good" at
-    # weight 700 and "CISO" at 600.
+    # The wordmark, set large.
+    #
+    # For the corporate card this is the COMMISSIONED vector - the same
+    # outlines the website ships - not a re-drawing of the text in the
+    # brand's UI font. It used to be drawn in Inter 700/600 here and in
+    # Poppins Bold/Regular on the site, so a shared link showed a
+    # different lockup from the page it linked to.
     if wordmark == "Good CISO":
-        good_font = load_font(82, weight=700)
-        ciso_font = load_font(82, weight=600)
-        w_good = d.textlength("Good", font=good_font)
         y = margin + 172
-        d.text((margin, y), "Good", font=good_font, fill=fg)
-        d.text((margin + w_good + 20, y), "CISO", font=ciso_font, fill=fg)
+        Wordmark(hex_colour(fg)).paste_onto(card, margin, y, 82)
+        d = ImageDraw.Draw(card)
     else:
         big = load_font(82, weight=600)
         d.text((margin, margin + 172), wordmark, font=big, fill=fg)

@@ -13,9 +13,13 @@ so an off-repo surface cannot drift from the mark that ships:
     corporate mark  assets/brand/goodciso-shield.png (cut from the original
                     artwork by extract_logo.py) on the corporate navy tile
                     (BRAND.md §4 rule 3)
-    corporate type  assets/brand/Inter.ttf
-    wordmark        the site's own lockup: "Good" at weight 700, "CISO" in
-                    caps at weight 600 (build.py, GOODCISO_WORDMARK)
+    corporate type  assets/brand/Inter.ttf, for the tagline
+    wordmark        the COMMISSIONED vector,
+                    assets/brand/goodciso-wordmark-vector.svg - the same
+                    outlines the website ships, so this surface cannot
+                    drift from it. It used to be re-drawn in Inter 700/600,
+                    which is how the LinkedIn cover came to carry a
+                    different wordmark from the website.
 
 Outputs, in assets/brand/generated/:
 
@@ -42,6 +46,7 @@ from make_brand_assets import (  # noqa: E402
     GOODCISO_TEAL,
     load_font,
 )
+from wordmark import Wordmark  # noqa: E402
 
 ROOT = Path(__file__).parent.resolve()
 BRAND = ROOT / "assets/brand"
@@ -78,20 +83,18 @@ def corporate_tile(size: int, margin_ratio: float = 0.14) -> Image.Image:
     return canvas
 
 
-def wordmark(draw: ImageDraw.ImageDraw, x: int, y: int, size: int) -> None:
-    """The corporate wordmark: "Good" bold, "CISO" in caps.
+def wordmark(canvas: Image.Image, x: int, y: int, size: int) -> int:
+    """The corporate wordmark, composited from the commissioned vector.
 
-    This is the site's own lockup (build.py GOODCISO_WORDMARK): "Good" at
-    weight 700 and "CISO" at 600, both caps-preserving. It is NOT "GOOD
-    CISO" and it does NOT carry a period dot — the amber dot belongs to
-    the shield, and putting it after the wordmark invents a mark that does
+    This is the site's own lockup: the same outlines the website ships,
+    in white because it sits on the navy ground. It is NOT "GOOD CISO"
+    and it does NOT carry a period dot - the amber dot belongs to the
+    shield, and putting it after the wordmark invents a mark that does
     not exist.
+
+    Returns the width drawn.
     """
-    good = load_font(size, 700)
-    ciso = load_font(size, 600)
-    w_good = draw.textlength("Good", font=good)
-    draw.text((x, y), "Good", font=good, fill=WHITE + (255,))
-    draw.text((x + w_good + int(size * 0.28), y), "CISO", font=ciso, fill=WHITE + (255,))
+    return Wordmark("#ffffff").paste_onto(canvas, x, y, size)
 
 
 def build_avatar() -> Path:
@@ -123,7 +126,7 @@ def build_cover() -> Path:
     card.paste(shield_r, (96, (H - sh) // 2), shield_r)
 
     x = 96 + sw + 48
-    wordmark(d, x, 132, 56)
+    wordmark(card, x, 132, 56)
     d.text((x, 212), TAGLINE, font=load_font(24, 400), fill=SLATE + (255,))
 
     out = OUT / "linkedin-cover-goodciso.png"

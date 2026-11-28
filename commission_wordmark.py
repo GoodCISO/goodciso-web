@@ -200,6 +200,13 @@ def glyph_path(font: TTFont, text: str, size: float) -> tuple[str, float, float]
     return pen.getCommands(), x * scale, cap_height, ink_top, ink_bottom
 
 
+# The fill is a placeholder, substituted at composite time. The PATHS
+# are the source of truth; the colour belongs to the surface, because the
+# social card and the LinkedIn cover set the wordmark in white on a dark
+# ground, and the favicon tile sets it in navy on a teal ground.
+WORDMARK_FILL = "__GC_WORDMARK_FILL__"
+
+
 def build_svg(size: float = 74.0, offset: float = 0.0) -> str:
     """The standalone wordmark, as outlined paths.
 
@@ -245,8 +252,9 @@ def build_svg(size: float = 74.0, offset: float = 0.0) -> str:
     height = ink_bottom - ink_top
 
     parts = [
-        f'<path d="{good_d}" fill="{NAVY}" transform="translate(0 {-ink_top:.3f})"/>',
-        f'<path d="{ciso_d}" fill="{NAVY}" '
+        f'<path d="{good_d}" fill="{WORDMARK_FILL}" '
+        f'transform="translate(0 {-ink_top:.3f})"/>',
+        f'<path d="{ciso_d}" fill="{WORDMARK_FILL}" '
         f'transform="translate({place:.3f} {-ink_top:.3f})"/>',
     ]
     width = place + ciso_w
