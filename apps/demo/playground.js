@@ -216,7 +216,38 @@
       ],
       execution: 'Not executed.',
       note: 'The tier was genuinely promoted and genuinely recorded. It still did not grant the capability. The tier is a declared posture; the policy store is what grants authority.'
-    }
+    },
+    {
+      id: 'policy-grant',
+      title: 'Approved tool, explicit policy grant',
+      agent: { id: 'agent-support-01', tier: 'T2', state: 'ACTIVE' },
+      call: { tool: 'get_order_status', risk: 'LOW', dataTier: 'INTERNAL' },
+      policies: [
+        { id: 'pol-support-order-read', effect: 'ALLOW', description: 'Support agents at T2 may read order status' }
+      ],
+      intent: 'Read the delivery status of order 88421 so the agent can answer a support enquiry.',
+      authority: 'Agent holds a T2 (Guardrailed) constraint level, and a standing policy grant permits it to read order status.',
+      evaluation: [
+        ['Agent revoked', 'no — agent-support-01 is ACTIVE'],
+        ['Tool known', 'yes — get_order_status'],
+        ['Matching policy', 'yes — Support agents at T2 may read order status'],
+        ['Result', 'an explicit policy grant permits the call, so the decision is ALLOW']
+      ],
+      decision: 'ALLOW',
+      reason: 'ALLOW_POLICY_MATCH',
+      evidence: [
+        ['event', 'POLICY_DECISION'],
+        ['agent', 'agent-support-01'],
+        ['tier', 'T2'],
+        ['tool', 'get_order_status'],
+        ['decision', 'ALLOW'],
+        ['reason', 'ALLOW_POLICY_MATCH'],
+        ['riskLevel', 'LOW'],
+        ['dataTier', 'INTERNAL']
+      ],
+      execution: 'Permitted. The call was allowed by the matching policy and the decision was recorded.',
+      note: 'ALLOW only happens with a matching policy. Without one, this same call would be AUDIT or DENY.'
+    },
   ];
 
   var state = { index: 0 };

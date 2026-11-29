@@ -320,6 +320,90 @@ def check_retired_assets(site: str) -> list[str]:
     return errors
 
 
+def check_playground() -> list[str]:
+    """The playground's scenarios must be exactly what was agreed.
+
+    The demo site publishes a claim about AWARE's behaviour: eight
+    scenarios, six DENY, one AUDIT, one ALLOW. The ALLOW exists because
+    a LinkedIn post points at the playground and needs the full decision
+    vocabulary shown.
+
+    So the scenario list is guarded: the titles, the decisions and the
+    distribution are all asserted. A scenario changing its decision, or
+    the ALLOW being dropped, would change what the company publishes
+    without anyone deciding to change it.
+
+    The reason string matters too: the ALLOW carries
+    ALLOW_POLICY_MATCH, and a generic reason would lose the point of
+    the scenario.
+    """
+    errors: list[str] = []
+    src = Path(__file__).resolve().parent / "apps" / "demo" / "playground.js"
+    if not src.exists():
+        return errors
+    text = src.read_text(errors="ignore")
+
+    # The expected scenarios: (title, decision).
+    expected = [
+        ("Agent requests customer PII", "DENY"),
+        ("Child agent exceeds delegated authority", "DENY"),
+        ("Revoked agent attempts another operation", "DENY"),
+        ("Unauthorised infrastructure change", "DENY"),
+        ("Operation uses an expired approval", "DENY"),
+        ("Low-risk read permitted with audit", "AUDIT"),
+        ("Tier promotion and its limit", "DENY"),
+        ("Approved tool, explicit policy grant", "ALLOW"),
+    ]
+
+    # Pair each title with the decision that follows it.
+    found = []
+    for m in re.finditer(
+        r"title: '([^']+)'[\s\S]{0,900}?decision: '([^']+)'", text
+    ):
+        found.append((m.group(1), m.group(2)))
+
+    if found != expected:
+        errors.append(
+            "the playground's scenarios changed. Expected "
+            + "; ".join(f"{d} {t}" for t, d in expected)
+            + ". Found "
+            + "; ".join(f"{d} {t}" for t, d in found)
+            + ". The playground publishes a claim about AWARE's "
+            "behaviour, so a scenario changing its decision is a change "
+            "to what the company says, not a cosmetic edit."
+        )
+
+    # The ALLOW must be earned by the policy, not by the tool being
+    # harmless. The evidence has to carry the reason.
+    # The ALLOW scenario's evidence must carry the reason. The evidence
+    # array comes after the decision, and the reason row is one of its
+    # entries, so the search is scoped to the ALLOW scenario's block.
+    allow = re.search(
+        r"decision: 'ALLOW'[\s\S]{0,900}?\['reason', 'ALLOW_POLICY_MATCH'\]",
+        text,
+    )
+    if not allow:
+        errors.append(
+            "the playground's ALLOW scenario does not record the reason "
+            "ALLOW_POLICY_MATCH in its evidence. The point of the "
+            "scenario is that ALLOW is EARNED by a matching policy."
+        )
+
+    # The simulation disclaimer must survive.
+    disclaimer = (
+        "This is a simulation"
+    )
+    page = Path(__file__).resolve().parent / "apps" / "demo" / "pages.py"
+    if page.exists():
+        if disclaimer not in page.read_text(errors="ignore"):
+            errors.append(
+                "the playground's simulation disclaimer is missing. It is "
+                "the thing that stops the page being read as a live AWARE "
+                "instance."
+            )
+    return errors
+
+
 def check_llms_files() -> list[str]:
     """Every link in an llms.txt must resolve to a page that exists.
 
@@ -1034,6 +1118,15 @@ def main():
 
     # The component spec is a whole-repo check, not a per-site one: the layer
     # and its spec are shared by every site.
+    playground_errors = check_playground()
+    if playground_errors:
+        print(f"[FAIL] playground   {len(playground_errors)} errors")
+        for e in playground_errors[:10]:
+            print("    ERROR  ", e)
+    else:
+        print("[PASS] playground   the eight scenarios and their decisions "
+              "are unchanged")
+
     llms_errors = check_llms_files()
     if llms_errors:
         print(f"[FAIL] llms.txt      {len(llms_errors)} errors")
@@ -1072,6 +1165,7 @@ def main():
         + len(shadow_errors)
         + len(analytics_errors)
         + len(llms_errors)
+        + len(playground_errors)
     )
     print(f"\nTOTAL ERRORS: {total_err}")
     return 1 if total_err else 0
