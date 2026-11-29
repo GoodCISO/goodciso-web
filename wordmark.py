@@ -39,44 +39,83 @@ NODE = shutil.which("node") or "/opt/homebrew/bin/node"
 # So the candidates are DISCOVERED: the global npm root first, then the
 # local node_modules, then the global npm prefix. An explicit
 # SHARP_ROOT overrides all of them.
+def _npm_global_root() -> str:
+    """The global node_modules directory, as npm itself reports it.
+
+    Deriving it from the npm binary's path is a guess: the prefix
+    differs between a Homebrew install, a system install and a
+    setup-node install. `npm root -g` is the authoritative answer.
+    """
+    npm = shutil.which("npm")
+    if not npm:
+        return ""
+    try:
+        r = subprocess.run(
+            [npm, "root", "-g"], capture_output=True, text=True, timeout=60
+        )
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    except Exception:
+        pass
+    return ""
+
+
 def _sharp_candidates() -> list[str]:
+    """The directories that might hold sharp, most likely first."""
     out: list[str] = []
     env = os.environ.get("SHARP_ROOT")
     if env:
         out.append(env)
-    try:
-        out.append(
-            str(Path(shutil.which("npm") or "npm").resolve().parent.parent / "lib/node_modules")
-        )
-    except Exception:
-        pass
+    global_root = _npm_global_root()
+    if global_root:
+        # `npm root -g` IS the node_modules directory, and sharp sits
+        # inside it. The working directory for require("sharp") is this
+        # directory's PARENT, because require() walks up.
+        out.append(str(Path(global_root).parent))
+        out.append(global_root)
     out.append(str(ROOT / "node_modules"))
     for extra in (
         "/Users/alfie/.npm-global/lib/node_modules",
         "/Users/alfie/.npm-global/node_modules",
         "/opt/homebrew/lib/node_modules",
+        "/usr/local/lib/node_modules",
+        "/usr/lib/node_modules",
     ):
         out.append(extra)
     return out
 
 
 def sharp_root() -> str:
-    """A directory whose node_modules holds sharp, or raise with a fix.
+    """A working directory from which Node can require("sharp").
 
-    The returned path is the directory that CONTAINS node_modules, so it
-    can be used as the working directory for a `require("sharp")`.
+    Node's module resolution walks UP from the working directory,
+    looking for a node_modules directory. So the working directory must
+    be the PARENT of the directory that holds sharp:
+
+        /usr/local/lib/node_modules/sharp  ->  cwd /usr/local/lib
+
+    Returning the directory that holds sharp itself would not work:
+    Node would look for .../node_modules/node_modules/sharp.
     """
     seen = []
     for cand in _sharp_candidates():
         if cand in seen:
             continue
         seen.append(cand)
-        if (Path(cand) / "sharp").exists():
-            return cand
-        # A global install puts sharp IN the node_modules directory
-        # itself, so its PARENT is the working directory.
-        if (Path(cand) / "node_modules" / "sharp").exists():
-            return str(Path(cand).parent)
+        p = Path(cand)
+        # sharp sits directly in this directory.
+        if (p / "sharp").exists():
+            return str(p)
+        # sharp sits in this directory's node_modules.
+        if (p / "node_modules" / "sharp").exists():
+            return str(p)
+        # sharp sits in a node_modules ONE level down, and this
+        # directory is its parent - which is exactly the global case.
+        nm = p / "node_modules"
+        if nm.is_dir():
+            for child in nm.iterdir():
+                if child.name == "sharp" and child.is_dir():
+                    return str(p)
     raise RuntimeError(
         "sharp is not available. It is not a dependency of this "
         "repository, so the renderer borrows it from wherever it is "
