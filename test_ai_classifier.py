@@ -26,13 +26,16 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 FN = ROOT / "netlify" / "functions" / "analytics.mjs"
-NODE = "/opt/homebrew/bin/node"
+# Node is on the PATH on the CI runner; on this machine it is installed
+# under Homebrew. Prefer the PATH, and fall back to the Homebrew prefix.
+NODE = shutil.which("node") or "/opt/homebrew/bin/node"
 
 # The referrers that must be classified, and the assistant each maps to.
 MUST_CLASSIFY = [

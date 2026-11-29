@@ -20,6 +20,7 @@ having visibly different letterforms.
 from __future__ import annotations
 
 import urllib.request
+import os
 from pathlib import Path
 
 import numpy as np
@@ -40,7 +41,7 @@ if str(REPO_ROOT) not in sys.path:
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
-ART = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
+ART = Path(os.environ.get("GOODCISO_ORIGINAL_ART", "/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png"))
 WORK = Path("/tmp/wmf")
 WORK.mkdir(parents=True, exist_ok=True)
 

@@ -61,6 +61,13 @@ jobs:
         # the QA gate looked at JavaScript, so the build stayed green.
         run: python3.12 test_javascript.py
 
+      - name: Install sharp for the wordmark renderer
+        # sharp is not a dependency of this repository - the renderer
+        # borrows it - so it has to be present for the surface check. The
+        # resolver in wordmark.py looks for the global npm root first,
+        # which is where this puts it.
+        run: npm install -g sharp
+
       - name: Prove the AI-referral classifier works
         # The classifier is derived from the referrer, so it is tested
         # against the real function rather than by asserting that a name

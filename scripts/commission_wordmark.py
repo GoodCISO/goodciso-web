@@ -30,6 +30,7 @@ does not depend on Poppins being installed.
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -46,6 +47,12 @@ from fontTools.ttLib import TTFont
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+# The sharp resolver, from the shared wordmark module. It has to come
+# AFTER the path fix, because wordmark.py is a root module and the fix is
+# what puts the root on sys.path.
+from wordmark import sharp_root  # noqa: E402
+
 ROOT = REPO_ROOT
 BRAND = ROOT / "assets" / "brand"
 FONTS = BRAND / "fonts"
@@ -99,7 +106,7 @@ def rendered_gap_percent(svg_path: Path) -> tuple[float, float]:
     png = Path("/tmp/wmf/_gapcheck.png")
     subprocess.run(
         [
-            "/opt/homebrew/bin/node",
+            shutil.which("node") or "/opt/homebrew/bin/node",
             "-e",
             "const sharp=require('sharp');"
             "sharp(process.argv[1],{density:600})"
@@ -109,7 +116,7 @@ def rendered_gap_percent(svg_path: Path) -> tuple[float, float]:
             str(svg_path),
             str(png),
         ],
-        cwd="/Users/alfie/src/AWARE",
+        cwd=sharp_root(),
         capture_output=True,
         text=True,
         timeout=120,
@@ -359,7 +366,7 @@ def main() -> None:
     try:
         subprocess.run(
             [
-                "/opt/homebrew/bin/node",
+                shutil.which("node") or "/opt/homebrew/bin/node",
                 "-e",
                 "const sharp=require('sharp');"
                 "sharp(process.argv[1],{density:600})"
@@ -369,7 +376,7 @@ def main() -> None:
                 str(out),
                 str(BRAND / "goodciso-wordmark-vector.png"),
             ],
-            cwd="/Users/alfie/src/AWARE",
+            cwd=sharp_root(),
             capture_output=True,
             text=True,
             timeout=120,

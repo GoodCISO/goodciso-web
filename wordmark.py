@@ -17,6 +17,8 @@ repository's toolchain and is used by every other asset generator here.
 """
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -26,9 +28,62 @@ ROOT = Path(__file__).resolve().parent
 BRAND = ROOT / "assets" / "brand"
 WORDMARK_SVG = BRAND / "goodciso-wordmark-vector.svg"
 
-# The sharp install used by the other generators.
-SHARP_ROOT = "/Users/alfie/src/AWARE/node_modules"
-NODE = "/opt/homebrew/bin/node"
+# Node is on the PATH on the CI runner; on this machine it is installed
+# under Homebrew. Prefer the PATH.
+NODE = shutil.which("node") or "/opt/homebrew/bin/node"
+
+# sharp is not a dependency of this repository. The render worked
+# because of a GLOBAL npm install, and the path that was assumed - the
+# AWARE checkout's node_modules - does not have it at all.
+#
+# So the candidates are DISCOVERED: the global npm root first, then the
+# local node_modules, then the global npm prefix. An explicit
+# SHARP_ROOT overrides all of them.
+def _sharp_candidates() -> list[str]:
+    out: list[str] = []
+    env = os.environ.get("SHARP_ROOT")
+    if env:
+        out.append(env)
+    try:
+        out.append(
+            str(Path(shutil.which("npm") or "npm").resolve().parent.parent / "lib/node_modules")
+        )
+    except Exception:
+        pass
+    out.append(str(ROOT / "node_modules"))
+    for extra in (
+        "/Users/alfie/.npm-global/lib/node_modules",
+        "/Users/alfie/.npm-global/node_modules",
+        "/opt/homebrew/lib/node_modules",
+    ):
+        out.append(extra)
+    return out
+
+
+def sharp_root() -> str:
+    """A directory whose node_modules holds sharp, or raise with a fix.
+
+    The returned path is the directory that CONTAINS node_modules, so it
+    can be used as the working directory for a `require("sharp")`.
+    """
+    seen = []
+    for cand in _sharp_candidates():
+        if cand in seen:
+            continue
+        seen.append(cand)
+        if (Path(cand) / "sharp").exists():
+            return cand
+        # A global install puts sharp IN the node_modules directory
+        # itself, so its PARENT is the working directory.
+        if (Path(cand) / "node_modules" / "sharp").exists():
+            return str(Path(cand).parent)
+    raise RuntimeError(
+        "sharp is not available. It is not a dependency of this "
+        "repository, so the renderer borrows it from wherever it is "
+        "installed. Looked in: " + ", ".join(seen) + ". Install it with "
+        "'npm install -g sharp', or set SHARP_ROOT to a directory that "
+        "has it."
+    )
 
 # The wordmark's own geometry, from the SVG's viewBox.
 WORDMARK_VIEWBOX = (381.13, 55.35)
@@ -66,7 +121,7 @@ class Wordmark:
         )
         r = subprocess.run(
             [NODE, "-e", script, str(tmp_svg), str(out), str(height)],
-            cwd=SHARP_ROOT,
+            cwd=sharp_root(),
             capture_output=True,
             text=True,
             timeout=120,

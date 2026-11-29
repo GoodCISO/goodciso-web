@@ -10,6 +10,7 @@ Produces an overlay image - cyan where the original has ink, magenta
 where the commissioned vector does, dark where they agree - and the
 intersection-over-union score.
 """
+import os
 from pathlib import Path
 
 import numpy as np
@@ -23,9 +24,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-ART = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
-NEW = Path("/Users/alfie/.hermes/profiles/designer/artifacts/wordmark-commissioned.png")
-OUT = Path("/Users/alfie/.hermes/profiles/designer/artifacts/wordmark-overlay.png")
+ART = Path(os.environ.get("GOODCISO_ORIGINAL_ART", "/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png"))
+NEW = Path(os.environ.get("GOODCISO_ARTIFACTS", "/Users/alfie/.hermes/profiles/designer/artifacts")) / "wordmark-commissioned.png"
+OUT = Path(os.environ.get("GOODCISO_ARTIFACTS", "/Users/alfie/.hermes/profiles/designer/artifacts")) / "wordmark-overlay.png"
 
 # The wordmark occupies rows 533-591 of the original artwork. The crop
 # starts at 528 so the row indices below are relative to that.

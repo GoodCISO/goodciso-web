@@ -33,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-SRC = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
+SRC = Path(os.environ.get("GOODCISO_ORIGINAL_ART", "/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png"))
 DEST = REPO_ROOT / "assets" / "brand"
 
 # Regions of the source artwork, in source pixels.

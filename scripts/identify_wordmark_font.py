@@ -16,6 +16,7 @@ wordmark can be re-set without a licensing question.
 from __future__ import annotations
 
 import io
+import os
 import re
 import subprocess
 import sys
@@ -32,7 +33,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-ART = Path("/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png")
+ART = Path(os.environ.get("GOODCISO_ORIGINAL_ART", "/Users/alfie/projects/good-ciso-logo/good-ciso-logo.png"))
 WORK = Path("/tmp/wmf")
 WORK.mkdir(parents=True, exist_ok=True)
 
