@@ -459,12 +459,12 @@ PAGES = [
       <tr><td><strong>Approve</strong></td><td>Has a human signed off on this specific instance?</td><td>The approver</td><td><span class="gc-status gc-status-allow">implemented</span> approval requirement on tools</td></tr>
       <tr><td><strong>Revalidate</strong></td><td>Is the authority still valid at the moment of action, after any state change?</td><td>AWARE</td><td><span class="gc-status gc-status-none">partial</span> session and revocation checks, no general revalidation hook</td></tr>
       <tr><td><strong>Commit</strong></td><td>Did the change land atomically, or half?</td><td>The target system</td><td><span class="gc-status gc-status-none">roadmap</span> Commit Guard, not implemented</td></tr>
-      <tr><td><strong>Verify</strong></td><td>Did the target actually do what was authorised?</td><td>An independent party</td><td><span class="gc-status gc-status-none">roadmap</span> no execution receipt</td></tr>
+      <tr><td><strong>Verify</strong></td><td>Did the target actually do what was authorised?</td><td>An independent party</td><td><span class="gc-status gc-status-none">roadmap</span> no execution receipt. AWARE does observe the <em>change</em> it authorised, locally and first-party &mdash; that is diagnostic, not a receipt</td></tr>
     </tbody>
   </table></div>
   <div class="gc-callout gc-callout-danger gc-mt-8">
     <strong>The honest statement</strong>
-    AWARE today <em>authorises</em> and <em>records</em>. It does not verify that an authorised action was carried out as intended, because nothing in the current design observes the target after the fact. A Commit Guard that makes consequential changes atomic, target-side enforcement that makes the target verify AWARE&rsquo;s authorisation, and independent execution verification that produces a receipt &mdash; all three are specified in the roadmap architecture and <strong>none of them is implemented today</strong>.
+    AWARE today <em>authorises</em> and <em>records</em>. It can also observe, locally and first-party, whether the change it authorised appears to have happened &mdash; a diagnostic comparison, not a receipt. It does not verify that an authorised action was carried out as intended: it does not ask the target to attest, and it confirms nothing with a third party. A Commit Guard that makes consequential changes atomic, target-side enforcement that makes the target verify AWARE&rsquo;s authorisation, and independent execution verification that produces a receipt &mdash; all three are specified in the roadmap architecture and <strong>none of them is implemented today</strong>.
   </div>
   <h2 class="gc-mt-12">Why we publish this page</h2>
   <p>A buyer who believes AWARE already verifies execution, and discovers otherwise during an audit, loses the account and the credibility. This page exists so that nobody has to discover it later.</p>
