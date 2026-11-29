@@ -86,14 +86,49 @@ Each moved file's imports and paths are checked, and the CI workflow's steps are
 
 ## Acceptance
 
-| # | Done when |
-|---|---|
-| 1 | The LinkedIn cover's wordmark ink profile matches the commissioned SVG's, and the check is negative-tested |
-| 2 | The social card's wordmark is the commissioned vector, same check |
-| 3 | `docs.aware.goodciso.org/llms.txt` is 200 and every link in it resolves |
-| 4 | `demo.aware.goodciso.org/llms.txt` is 200 and every link in it resolves |
-| 5 | The docs' 19 markdown twins are listed in the docs' `llms.txt` |
-| 6 | A POST with an AI referrer is classified; a normal one is not; both tested |
-| 7 | The repo root holds only what the build and CI invoke; the full gate sequence is green |
+| # | Done when | Result |
+|---|---|---|
+| 1 | The LinkedIn cover's wordmark ink profile matches the commissioned SVG's, and the check is negative-tested | **0.26% worst letter**, negative-tested |
+| 2 | The social card's wordmark is the commissioned vector, same check | **0.21% worst letter**, negative-tested |
+| 3 | `docs.aware.goodciso.org/llms.txt` is 200 and every link in it resolves | **live, 200** |
+| 4 | `demo.aware.goodciso.org/llms.txt` is 200 and every link in it resolves | **live, 200** |
+| 5 | The docs' 19 markdown twins are listed in the docs' `llms.txt` | **all 19 listed** |
+| 6 | A POST with an AI referrer is classified; a normal one is not; both tested | **19 cases pass** |
+| 7 | The repo root holds only what the build and CI invoke; the full gate sequence is green | **27 scripts -> 14 root + 13 scripts/** |
 
 **Every one of these is verified against the live production sites, not the local build.**
+
+---
+
+## What the execution actually found
+
+The plan listed seven defects. Executing it found **seven more**, none of which were in the plan. They are recorded here because they are the same *class* of problem, and the class is more interesting than the instances.
+
+### The class: an assumption that was never checked
+
+**1. The wordmark was re-implemented in three places.** The commissioned SVG, the social card, and the LinkedIn cover each drew the wordmark separately. Two of them used the brand's UI font, so the website and a shared link showed different lockups. Root cause: the vector did not exist as a *dependency*, only as a file. It is now one, and every raster surface composites it.
+
+**2. The off-repo surfaces drew the wordmark in Inter 700/600.** Same root cause, different surfaces. Now they composite the vector.
+
+**3. The link mapping ran at the wrong point in the migration.** It was applied before the `<a>` tags were converted to markdown, so the markdown form did not exist and the replacement matched nothing. The built pages were always right — the loader applies the mapping at render time — but the *committed source* read as broken links. A trap for the next reader, and for any tool that reads fragments rather than pages.
+
+**4. sharp was never where the code said it was.** The renderer borrowed it from the AWARE checkout's `node_modules`, which does not contain it. The render had been working because of a *global* npm install — so the code depended on one thing and claimed another, and would have broken for anyone else, on a clean checkout, or on CI.
+
+**5. The npm prefix was guessed.** Deriving it from the npm binary's path is wrong on most installations. `npm root -g` is the authoritative answer.
+
+**6. The Node resolution working directory was wrong by one level.** Node's module resolution walks *up* from the working directory looking for `node_modules`, so the working directory must be the **parent** of the directory holding sharp. Returning the directory itself would look for `.../node_modules/node_modules/sharp`.
+
+**7. The CI runner had no Python dependencies installed — and never needed any.** The build is deliberately pure standard library, so a clean checkout builds with nothing but Python. The two new checks needed Pillow and numpy, and the failure was `ModuleNotFoundError: No module named 'numpy'` — invisible locally, because a developer's environment has everything.
+
+### The pattern
+
+Every one of these is the same failure: **something that was true when it was written stopped being true, and nothing noticed.**
+
+- The vector existed but was not a dependency, so two surfaces kept re-implementing it.
+- The migration's mapping was correct but ordered wrongly, so it silently matched nothing.
+- The sharp path was correct for the render and wrong for the repository.
+- The build was correct and the checks were new, so the CI environment was missing what the checks needed.
+
+The defence is the same in each case, and it is not a test — it is a **check that fails when the assumption stops holding**. The retired-asset guard catches a superseded logo. The wordmark-surface check catches a re-drawn lockup. The `llms.txt` check catches a dead link in a file machines read. The classifier test catches a stub. The requirements file catches a missing dependency.
+
+**A guard that cannot fail is not a check.** Every new guard in this work is negative-tested, and the negative test is in CI.
