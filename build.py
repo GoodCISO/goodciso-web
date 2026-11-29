@@ -392,6 +392,13 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
 <html lang="en" data-theme="{site.theme_default}">
 <head>
 <meta charset="utf-8">
+<!-- The site's colour scheme. The base declaration stays "light dark" so
+     the site follows the system preference by default; the theme script
+     narrows it when the visitor overrides. The browser's native UI -
+     form controls, scrollbars, the date picker - reads this, so without
+     it a native control renders for the system scheme on our dark
+     theme. -->
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(page.title)} | {esc(site.title_suffix)}</title>
 <meta name="description" content="{esc(page.description)}">
@@ -409,9 +416,11 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
 <meta name="theme-color" content="{theme_color}">
 {icon_links}
 {md_link}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<!-- Inter, self-hosted. It was a render-blocking third-party request,
+     which disclosed the visitor's IP, user agent and referrer to Google
+     on every page load. The variable file serves every weight from one
+     request. -->
+<link rel="preload" href="/assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/base.css">
 <link rel="stylesheet" href="/assets/brand.css">
@@ -426,8 +435,10 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
       {"".join(nav_items)}
     </nav>
     <div class="gc-header-actions">
-      <button class="gc-theme-toggle" type="button" aria-label="Toggle colour theme" data-theme-toggle>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg>
+      <button class="gc-theme-toggle" type="button" aria-label="Colour theme: system. Activate to use the light theme." data-theme-toggle>
+        <svg class="gc-theme-icon gc-theme-icon-system" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="gc-theme-icon gc-theme-icon-light" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="gc-theme-icon gc-theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       </button>
       <a class="gc-btn gc-btn-primary" href="{esc(cta[0])}">{esc(cta[1])}</a>
       <button class="gc-nav-toggle" type="button" aria-expanded="false" aria-controls="nav" data-nav-toggle>Menu</button>

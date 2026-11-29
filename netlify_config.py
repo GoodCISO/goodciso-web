@@ -114,10 +114,10 @@ SECURITY_TXT_PATH = "security.txt"
 # component layer sets inline styles (the grid gap, the inline CSS custom
 # properties on cards).
 CSP = (
-    "default-src 'self'; "
-    "script-src 'self'; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com; "
+   "default-src 'self'; "
+   "script-src 'self'; "
+   "style-src 'self' 'unsafe-inline'; "
+   "font-src 'self'; "
     "img-src 'self' data:; "
     "connect-src 'self'; "
     "form-action 'self'; "

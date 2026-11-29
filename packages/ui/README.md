@@ -158,9 +158,34 @@ every breakpoint, or the last row must hold two or more.
 | `gc-nav-toggle` | The menu button, shown at ≤900px |
 | `gc-header-actions` | Theme toggle and the header CTA |
 | `gc-theme-toggle` | 36×36 icon button |
+| `gc-theme-icon` | The base class of a theme-state glyph |
+| `gc-theme-icon-system` | Shown when the site follows the operating system — that is, when the root has no `data-theme` |
+| `gc-theme-icon-light` | Shown when the root's `data-theme` is `light` |
+| `gc-theme-icon-dark` | Shown when the root's `data-theme` is `dark` |
+| — | Exactly one of the three glyphs is displayed. The toggle cycles all three states, so the glyph is the only way a sighted visitor can tell which state is active |
 
 **The wordmark is text, not an image.** The mark is the authentic artwork, so
 it is an image; the wordmark is live text so it stays crisp and selectable.
+
+**The theme toggle has three states, not two.** System, Light, Dark. The base
+`color-scheme` declaration stays `light dark`, so with nothing stored the site
+follows the operating system; the System state **removes** the stored entry
+rather than storing a third value, so the site's default behaviour returns to
+following the OS. A two-state toggle would strand a visitor whose OS flips to
+dark at sunset.
+
+The `data-theme` attribute on the root drives our own tokens. The
+`<meta name="color-scheme">` drives the browser's native UI — form controls,
+scrollbars, the date picker — and the stylesheet maps the meta back to the
+`color-scheme` property, because author CSS overrides the meta. The button's
+`aria-label` carries the current state and what the next activation does.
+
+**Inter is self-hosted, and the monospace face is not loaded at all.** Inter
+was a render-blocking stylesheet from `fonts.googleapis.com`, which disclosed
+every visitor's IP address, user agent and referrer to a third party on every
+page load. `code`, `kbd` and `pre` use the system mono stack, which is present
+on every platform we support. `size-adjust` keeps the fallback the same size as
+Inter, so the font swap does not shift the text.
 
 **Current page** is marked with `aria-current="page"` on the link — never
 with a class.

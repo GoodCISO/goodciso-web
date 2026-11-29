@@ -291,6 +291,14 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
 .gc-footer-bottom { margin-top: var(--gc-space-8); padding-top: var(--gc-space-6); border-top: 1px solid var(--gc-border); display: flex; flex-wrap: wrap; gap: var(--gc-space-4); justify-content: space-between; font-size: var(--gc-text-xs); color: var(--gc-text-subtle); }
 
 /* ---- Theme toggle ---- */
+/* The theme toggle shows the CURRENT state: the system glyph when the
+   site follows the OS, the sun for light, the moon for dark. With no
+   data-theme attribute on the root, the site is following the system. */
+.gc-theme-icon { display: none; }
+:root:not([data-theme]) .gc-theme-icon-system { display: block; }
+:root[data-theme="light"] .gc-theme-icon-light { display: block; }
+:root[data-theme="dark"] .gc-theme-icon-dark { display: block; }
+
 .gc-theme-toggle { background: none; border: 1px solid var(--gc-border); border-radius: var(--gc-radius-md); width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: var(--gc-text-muted); }
 .gc-theme-toggle:hover { color: var(--gc-text); background: var(--gc-surface-2); }
 

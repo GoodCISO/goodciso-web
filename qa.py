@@ -404,6 +404,99 @@ def check_playground() -> list[str]:
     return errors
 
 
+# The origins a built page may reference. Everything here is ours.
+#
+# A THIRD-PARTY ORIGIN in a built page means the visitor's IP address,
+# user agent and referrer are disclosed to someone else, on every page
+# load. That is the thing the first-party collector exists to prevent,
+# so the pages themselves must not undo it.
+ALLOWED_PAGE_ORIGINS = {
+    "https://goodciso.org",
+    "https://www.goodciso.org",
+    "https://aware.goodciso.org",
+    "https://docs.aware.goodciso.org",
+    "https://demo.aware.goodciso.org",
+}
+
+# The hosts that are ours but are not a page origin - a link to the
+# repository, the package, the source of truth.
+ALLOWED_EXTERNAL_HOSTS = {
+    "github.com", "www.github.com", "npmjs.com", "www.npmjs.com",
+    "registry.npmjs.org",
+}
+
+
+def check_no_third_party() -> list[str]:
+    """No built page may reference a third-party origin.
+
+    A stylesheet, a script, an image or a font loaded from someone
+    else's server discloses the visitor's IP address, user agent and
+    referrer to them - on every page load, before anything on the page
+    has been read.
+
+    This was a real defect: Inter was loaded from fonts.googleapis.com
+    as a render-blocking stylesheet, on all four sites. It was invisible
+    because the pages still looked right, and the leak is invisible by
+    nature. The fix was to self-host the font; this guard is what stops
+    the next one from appearing.
+
+    The check runs against the BUILT pages, because the source can be
+    clean while the build is not.
+    """
+    errors: list[str] = []
+    dist = Path(__file__).resolve().parent / "dist"
+    if not dist.exists():
+        return errors
+
+    # Only a RESOURCE the browser fetches discloses anything. A link to
+    # a third party is not a request - the visitor clicks it on purpose.
+    #
+    #   <link href>    a stylesheet, a font, a preconnect
+    #   <script src>  a script
+    #   <img src>     an image
+    #   <iframe src>  a frame
+    #   <source src>  a media or picture source
+    #   url(...)      a CSS or inline-style reference
+    #
+    # The RESOURCE_ATTRIBUTES list is what makes the distinction.
+    resource_re = re.compile(
+        # <link href> - a stylesheet, a font, a preconnect
+        r"<link\b[^>]*\bhref\s*=\s*[\"']((?:https?:)?//[^\"'\s>]+)"
+        # <script src>, <img src>, <iframe src>, <source src>, <video poster>
+        r"|<(?:script|img|iframe|source|video|audio|embed|object)\b[^>]*"
+        r"\b(?:src|data-src|poster)\s*=\s*[\"']((?:https?:)?//[^\"'\s>]+)"
+        # url(...) in a style attribute or a stylesheet
+        r"|url\(\s*[\"']?(https?://[^\"')\s]+)",
+        re.I,
+    )
+
+    for site_dir in sorted(dist.iterdir()):
+        if not site_dir.is_dir():
+            continue
+        for html_path in sorted(site_dir.rglob("*.html")):
+            text = html_path.read_text(errors="ignore")
+            body = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+            for m in resource_re.finditer(body):
+                url = next((g for g in m.groups() if g), "")
+                host = url.split("//", 1)[-1].split("/", 1)[0].split("?", 1)[0].lower()
+                if not host:
+                    continue
+                if host in ALLOWED_EXTERNAL_HOSTS:
+                    continue
+                if any(host == h.split("//", 1)[-1].split("/", 1)[0]
+                       for h in ALLOWED_PAGE_ORIGINS):
+                    continue
+                errors.append(
+                    f"{html_path.relative_to(dist)} LOADS a resource from "
+                    f"{host}. That request discloses the visitor's IP "
+                    "address, user agent and referrer to a third party, on "
+                    "every page load, before anything on the page has been "
+                    "read."
+                )
+                break
+    return errors
+
+
 def check_llms_files() -> list[str]:
     """Every link in an llms.txt must resolve to a page that exists.
 
@@ -1118,6 +1211,14 @@ def main():
 
     # The component spec is a whole-repo check, not a per-site one: the layer
     # and its spec are shared by every site.
+    third_party_errors = check_no_third_party()
+    if third_party_errors:
+        print(f"[FAIL] third-party  {len(third_party_errors)} errors")
+        for e in third_party_errors[:10]:
+            print("    ERROR  ", e)
+    else:
+        print("[PASS] third-party  no built page references a third-party origin")
+
     playground_errors = check_playground()
     if playground_errors:
         print(f"[FAIL] playground   {len(playground_errors)} errors")
@@ -1166,6 +1267,7 @@ def main():
         + len(analytics_errors)
         + len(llms_errors)
         + len(playground_errors)
+        + len(third_party_errors)
     )
     print(f"\nTOTAL ERRORS: {total_err}")
     return 1 if total_err else 0

@@ -41,6 +41,14 @@ def write_site(site: Site, pages: list[Page], extra_assets: dict[str, str] | Non
     for asset in B.BRAND_DIR.glob("goodciso-*.png"):
         shutil.copy(asset, out / "assets" / asset.name)
 
+    # The self-hosted font. It was a render-blocking third-party request,
+    # which disclosed the visitor's IP, user agent and referrer to Google
+    # on every page load.
+    font = B.BRAND_DIR / "fonts" / "inter-variable.woff2"
+    if font.exists():
+        (out / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
+        shutil.copy(font, out / "assets" / "fonts" / "inter-variable.woff2")
+
     # The commissioned vector wordmark. It is the corporate site's lockup
     # and it must render identically everywhere, so it ships as a vector
     # rather than as live text in a font.
@@ -166,18 +174,83 @@ SITE_JS = r"""
 (function () {
   var root = document.documentElement;
 
-  // Theme: persisted, respects system preference on first visit.
-  var stored = null;
-  try { stored = localStorage.getItem('gc-theme'); } catch (e) {}
-  if (stored) {
-    root.setAttribute('data-theme', stored);
+  // Theme: three states - System, Light, Dark.
+  //
+  // The base declaration is "light dark", so with nothing stored the
+  // site follows the system preference. The System state REMOVES the
+  // stored entry rather than storing a third value, so the site's
+  // default behaviour returns to following the OS.
+  //
+  // Both the attribute and the meta are updated together. The attribute
+  // drives our own tokens; the meta drives the browser's native UI -
+  // form controls, scrollbars, the date picker - and the stylesheet maps
+  // the meta back to the color-scheme property, because author CSS
+  // overrides the meta.
+  var meta = document.querySelector('meta[name="color-scheme"]');
+  var KEY = 'gc-theme';
+
+  function readStored() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
 
+  function apply(theme) {
+    // theme is null for "System".
+    if (theme) {
+      root.setAttribute('data-theme', theme);
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    if (meta) {
+      meta.setAttribute('content', theme || 'light dark');
+    }
+  }
+
+  function stateLabel(theme) {
+    if (!theme) return 'system';
+    return theme;
+  }
+
+  function nextLabel(theme, systemDark) {
+    if (!theme) return systemDark ? 'light' : 'dark';
+    if (theme === 'dark') return 'light';
+    return 'system';
+  }
+
+  function refreshLabel(btn) {
+    var current = root.getAttribute('data-theme');
+    var systemDark = window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = nextLabel(current, systemDark);
+    btn.setAttribute('aria-label',
+      'Colour theme: ' + stateLabel(current) +
+      '. Activate to use the ' + next + ' theme.');
+  }
+
+  apply(readStored());
+
   document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+    refreshLabel(btn);
     btn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('gc-theme', next); } catch (e) {}
+      var current = root.getAttribute('data-theme');
+      // System -> the opposite of the system preference -> the other
+      // explicit one. Cycling through all three means a visitor can
+      // always get back to following their OS.
+      var systemDark = window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var next;
+      if (!current) {
+        next = systemDark ? 'light' : 'dark';
+      } else if (current === 'dark') {
+        next = 'light';
+      } else {
+        next = null;   // back to System
+      }
+      apply(next);
+      try {
+        if (next) { localStorage.setItem(KEY, next); }
+        else { localStorage.removeItem(KEY); }
+      } catch (e) {}
+      refreshLabel(btn);
     });
   });
 

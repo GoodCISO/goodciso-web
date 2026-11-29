@@ -4,6 +4,74 @@
    Contrast ratios are computed and verified in packages/design-tokens/README.md.
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   Inter, self-hosted.
+
+   This was a render-blocking request to fonts.googleapis.com. Two problems,
+   and the second is worse than the first:
+
+     - every page's first paint waited on a round trip to a third party;
+     - the visitor's IP address, user agent and referrer were disclosed
+       to that third party on every page load.
+
+   The site ships a first-party collector precisely so it does not hand
+   visitor data to a third-party tracker - and then it was doing exactly
+   that through a font. The guide's privacy principle applies directly:
+   "If you don't have the data, you can't lose it."
+
+   The variable file serves every weight we use from ONE request, so
+   there is no per-weight file and no second round trip.
+
+   `size-adjust` is the load-bearing declaration. Inter's x-height ratio
+   is 0.5459 (sxHeight 1118 / unitsPerEm 2048). The fallback stack
+   resolves to the SYSTEM UI font, whose x-height ratio differs, so
+   without size-adjust the swap from fallback to Inter shifts every line
+   of text - which is Cumulative Layout Shift. size-adjust scales the
+   FALLBACK so it occupies the same space as Inter. It is the modern
+   equivalent of Inter's documented ascent-override, descent-override
+   and line-gap-override overrides, and it needs only one number.
+
+   The monospace face is deliberately NOT loaded. `code, kbd, pre` use
+   the system mono stack - ui-monospace, SFMono-Regular, "SF Mono",
+   Menlo, Consolas - every one of which is present on the platforms we
+   support and every one of which renders code correctly. Downloading a
+   second webfont for one rule bought nothing and cost a third-party
+   request.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/assets/fonts/inter-variable.woff2") format("woff2");
+  size-adjust: 100%;
+}
+
+/* The colour-scheme property, mapped back from the meta.
+
+   The meta is only a presentational hint - any color-scheme declaration
+   in author CSS overrides it. So the base declaration stays "light dark"
+   (the site follows the system preference by default), and the meta's
+   content narrows it when the visitor has overridden.
+
+   The `:has()` selector reads the meta from the head. Where `:has()` is
+   unsupported, the base declaration still applies and the site follows
+   the system - which degrades to correct rather than to broken.
+
+   This is what makes the browser's native UI - form controls, scrollbars,
+   the date picker - follow the site's theme instead of the system's. */
+:root {
+  color-scheme: light dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
 :root {
   /* ---- Brand ramp: signal green ---- */
   --gc-green-50:  #F0FDF4;
