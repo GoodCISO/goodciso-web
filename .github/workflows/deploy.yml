@@ -34,6 +34,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install the Python dependencies
+        # The BUILD is pure standard library - that is deliberate, so a
+        # clean checkout builds with nothing but Python. But the two
+        # wordmark checks need Pillow and numpy, and neither was
+        # installed on the runner.
+        run: pip install -r requirements.txt
+
       - name: Build all four sites
         run: |
           python3.12 build_all.py

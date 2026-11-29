@@ -1,0 +1,14 @@
+# Python dependencies for the CHECKS, not for the build.
+#
+# The build itself is pure standard library, deliberately: a clean
+# checkout builds with nothing but Python, so the build cannot break
+# because a dependency moved.
+#
+# These are for the two checks that measure the raster brand surfaces
+# against the commissioned wordmark vector.
+#
+# Pinned, because a check that depends on an unpinned dependency is not
+# reproducible.
+
+Pillow==11.3.0
+numpy==2.3.4
