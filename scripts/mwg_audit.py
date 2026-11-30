@@ -68,7 +68,16 @@ def main() -> int:
 
         # ---------------- THEME ----------------
         html_all = "\n".join(p.read_text(errors="ignore") for p in ps)
-        has_meta = "color-scheme" in html_all
+
+        # The meta is PER PAGE. A union cannot detect a page that is
+        # wrong: if 17 of 18 pages declare it, the 18th ships without
+        # it, and that page's native controls render for the system
+        # scheme while the rest of the site is dark.
+        missing_meta = [
+            p.relative_to(DIST / site) for p in ps
+            if "color-scheme" not in p.read_text(errors="ignore")
+        ]
+        has_meta = not missing_meta
         # The toggle must be able to return to the system default.
         js_path = DIST / site / "assets" / "site.js"
         js = js_path.read_text(errors="ignore") if js_path.exists() else ""
@@ -82,24 +91,34 @@ def main() -> int:
             record(site, "theme", False,
                    "the <meta name=color-scheme> is present but the toggle cannot return to "
                    "the system default - the three-state model needs a way back to 'system'")
-        else:
+        elif not has_meta:
             record(site, "theme", False,
                    "no <meta name=color-scheme>: the browser's native UI, form controls and "
                    "scrollbars do not follow the site's theme")
+        else:
+            record(site, "theme", False,
+                   f"{len(missing_meta)} page(s) without <meta name=color-scheme>: "
+                   f"{', '.join(str(m) for m in missing_meta[:3])}"
+                   + (" ..." if len(missing_meta) > 3 else "")
+                   + " - a page whose native controls render for the system scheme "
+                     "while the rest of the site is dark")
 
         # ---------------- FONTS ----------------
-        google_fonts = re.findall(
-            r'<link[^>]+href="https://fonts\.googleapis\.com[^"]*"[^>]*>', html_all
-        )
-        blocking = [g for g in google_fonts if "rel=\"stylesheet\"" in g]
-        if not google_fonts:
-            record(site, "fonts", True, "no third-party font stylesheet")
-        elif blocking:
-            record(site, "fonts", False,
-                   f"{len(blocking)} render-blocking Google Fonts stylesheet(es): the font "
-                   "request is on the critical path")
+        # PER PAGE, for the same reason as the meta.
+        pages_with_third_font = []
+        for p in ps:
+            ph = p.read_text(errors="ignore")
+            if re.search(r'<(?:link|script)\b[^>]*(?:href|src)\s*=\s*"https?://'
+                         r'(?:fonts\.googleapis\.com|fonts\.gstatic\.com|'
+                         r'cdn\.jsdelivr\.net|use\.typekit\.net|unpkg\.com)', ph):
+                pages_with_third_font.append(p.relative_to(DIST / site))
+        if not pages_with_third_font:
+            record(site, "fonts", True, "no page loads a third-party font")
         else:
-            record(site, "fonts", True, "the font stylesheet is not render-blocking")
+            record(site, "fonts", False,
+                   f"{len(pages_with_third_font)} page(s) load a font from a third party. "
+                   "That request discloses the visitor's IP address, user agent and "
+                   "referrer to them, on every page load")
         # The fallback must be metric-compatible.
         css_all = ""
         for p in ps:

@@ -52,6 +52,19 @@ jobs:
         # here stops the deploy.
         run: python3.12 qa.py
 
+      - name: Audit the built sites against the Modern Web Guidance
+        # Google's guidance (GoogleChrome/modern-web-guidance) is a
+        # corpus of 216 guides. Its own scanner only covers ~20% of it
+        # with deterministic rules, so the rules that bear on a static
+        # site are checked here deliberately - each reported as PASS,
+        # FAIL or N/A, because a rule recorded as "does not apply" is a
+        # decision and a decision nobody recorded is a decision nobody
+        # made.
+        #
+        # It found the colour-scheme declaration, the two-state theme
+        # toggle, and the render-blocking third-party font request.
+        run: python3.12 scripts/mwg_audit.py
+
       - name: Check the contrast of the built tokens
         # Measures every semantic token pair in the BUILT css against the
         # WCAG 2.2 threshold, resolving the custom properties through the
