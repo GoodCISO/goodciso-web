@@ -604,7 +604,7 @@ console.log(decision.decision);  // ALLOW | DENY | AUDIT | NO_POLICY
 console.log(decision.reason);    // why</code></pre>
     <div class="gc-callout">
       <strong>Try it before you install it</strong>
-      The <a href="https://demo.aware.goodciso.org">interactive playground</a> runs the real engine&rsquo;s decision vocabulary against seven scenarios, including a child agent exceeding its authority and a revoked agent attempting another operation. Every decision it renders is labelled as simulated.
+      The <a href="https://demo.aware.goodciso.org">interactive playground</a> runs the real engine&rsquo;s decision vocabulary against eight scenarios, including a child agent exceeding its authority and a revoked agent attempting another operation. Every decision it renders is labelled as simulated.
     </div>
     <p class="gc-mt-6"><a class="gc-btn gc-btn-secondary" href="https://docs.aware.goodciso.org">Full documentation</a></p>
   </div>
@@ -803,7 +803,7 @@ npm start</code></pre>
   </div>
   <div class="gc-card">
     <h3>Try the playground</h3>
-    <p class="gc-muted">Seven scenarios running the real decision vocabulary. Every decision is labelled as simulated.</p>
+    <p class="gc-muted">Eight scenarios running the real decision vocabulary. Every decision is labelled as simulated.</p>
     <ul class="gc-list">
       <li>PII access request</li>
       <li>Child agent exceeding its authority</li>

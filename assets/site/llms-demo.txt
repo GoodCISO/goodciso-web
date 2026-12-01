@@ -4,19 +4,20 @@
 
 ## What it shows
 
-Seven scenarios, each walked through the same panel: the agent identity, the requested action, the delegated authority, the applicable constraints, the policy evaluation, the decision, and the evidence that would be written.
+Eight scenarios, each walked through the same panel: the agent identity, the requested action, the delegated authority, the applicable constraints, the policy evaluation, the decision, and the evidence that would be written.
 
 The scenarios are:
 
 1. **An agent requests access to customer PII.**
 2. **A child agent attempts to exceed its delegated authority.**
-3. **A parent agent is compromised and revoked.**
-4. **A revoked agent attempts another operation.**
-5. **An agent requests an unauthorised infrastructure change.**
-6. **An operation uses an expired approval.**
-7. **An execution attempt encounters changed target state** — the relevant functionality is not implemented, and the scenario is labelled as such rather than pretending otherwise.
+3. **A revoked agent attempts another operation.**
+4. **An agent requests an unauthorised infrastructure change.**
+5. **An operation uses an expired approval.**
+6. **A low-risk read is permitted and recorded for review.**
+7. **A tier promotion is recorded — and still does not grant the capability.**
+8. **An approved tool, with an explicit policy grant.**
 
-The decision vocabulary is the real one: `ALLOW`, `DENY`, `AUDIT` and `NO_POLICY`, each with a stated reason.
+The decision vocabulary is the real one: `ALLOW`, `DENY` and `AUDIT`, each with a stated reason. A call with no matching policy is denied when the tool is unknown or high-risk, and audited when it is a known low-risk tool.
 
 ## What it is not
 

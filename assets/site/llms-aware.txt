@@ -60,7 +60,7 @@ Live legal advice. PCI DSS directly. US HIPAA/HITRUST. Any claim of independent 
 - [Trust Centre](https://aware.goodciso.org/trust-centre/): the capability register, the security model, and what is roadmap.
 - [Enterprise](https://aware.goodciso.org/enterprise/): deployment and support.
 - [Documentation](https://docs.aware.goodciso.org/): quick start, installation, architecture, API reference, configuration, deployment, security model, compliance, troubleshooting.
-- [Playground](https://demo.aware.goodciso.org/): seven scenarios running the real decision vocabulary. Every decision is labelled as simulated.
+- [Playground](https://demo.aware.goodciso.org/): eight scenarios running the real decision vocabulary. Every decision is labelled as simulated.
 - [Source](https://github.com/GoodCISO/aware) · [npm](https://www.npmjs.com/package/@goodciso/aware)
 
 ## Machine-readable pages

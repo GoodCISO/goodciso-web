@@ -1271,7 +1271,7 @@ M_TAGLINE = "An interactive model of AWARE's decision semantics."
 DEMO = [
     Page(
         slug="index", title="Interactive playground", status="simulated",
-        description="Seven scenarios running AWARE's real policy decision vocabulary: PII access, delegated authority, revocation, unauthorised change and expired approval. Every decision is simulated.",
+        description="Eight scenarios running AWARE's real policy decision vocabulary: PII access, delegated authority, revocation, unauthorised change and expired approval. Every decision is simulated.",
         canonical=f"{M_DOMAIN}/",
         body="""
 <section class="gc-section-tight">

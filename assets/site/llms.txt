@@ -50,7 +50,7 @@ State this plainly rather than letting it be discovered later.
 - [Contact](https://goodciso.org/contact): enquiry form.
 - [AWARE product site](https://aware.goodciso.org/): platform, architecture, developers, use cases, Trust Centre, enterprise.
 - [AWARE documentation](https://docs.aware.goodciso.org/): quick start, installation, architecture, API reference, configuration, deployment, security model, compliance.
-- [AWARE playground](https://demo.aware.goodciso.org/): seven scenarios running the real decision vocabulary. Every decision is labelled as simulated.
+- [AWARE playground](https://demo.aware.goodciso.org/): eight scenarios running the real decision vocabulary. Every decision is labelled as simulated.
 - [Source](https://github.com/GoodCISO/aware) · [npm](https://www.npmjs.com/package/@goodciso/aware)
 
 ## Machine-readable pages
