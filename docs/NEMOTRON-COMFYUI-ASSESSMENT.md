@@ -33,6 +33,14 @@ This is not a judgement call and it is not about the derivative. **The upstream 
 
 GoodCISO is a commercial cybersecurity and AI-governance company. We sell advisory, enterprise security architecture and a licensed product. **Any use of these weights in a product we sell, in a demonstration a prospect runs, or in material published under our brand is commercial use.**
 
+Three facts make this unambiguous, and all three were verified rather than inferred:
+
+1. **The derivative's `LICENSE` is byte-identical to the upstream's.** Both files are 4,067 bytes and compare equal. The ComfyUI conversion did not alter, relax or annotate the licence terms — it reproduced them exactly, so the restriction carries through without argument.
+2. **NVIDIA's own model card says so in its own words**: *"GOVERNING TERMS: This model is licensed for non-commercial research and evaluation"*, and it links the *NVIDIA One-Way Noncommercial License*. The restriction is not a footer on a third-party derivative; it is the upstream publisher's stated governing term.
+3. **The upstream model card never mentions ComfyUI.** It is a `transformers` `custom_code` model. The ComfyUI conversion is entirely the third party's work, and it adds no permission of any kind — it only repackages the weights in a different format.
+
+The one-way nature is worth stating plainly: this is not a mutually-licensed arrangement with an opt-in for commercial use. NVIDIA and its affiliates may use it commercially; everyone else may not.
+
 The ComfyUI node pack's own description says it: *"native in ComfyUI (research and evaluation use)"*.
 
 ### What that rules out
@@ -80,6 +88,32 @@ It also reports the *symmetry* of the trade: W6A8 is closer to bf16 and ~25% slo
 **The lesson for AWARE is not about images.** It is about how to report a degraded-but-real implementation against a reference. AWARE's capability register makes exactly this kind of claim — "PARTIALLY IMPLEMENTED", "ROADMAP", with the evidence and the boundary stated. The Nemotron README does it for weights: it states the divergence from the reference, the confound that was controlled for, and the speed cost of each choice.
 
 **That is the register's method applied to a model**, and it is a good example to have read.
+
+---
+
+## What the licence DOES permit — and it is not nothing
+
+The restriction is on **commercial use**. Three things remain open, and they are worth naming precisely, because "we can't use it" is a weaker statement than "here is exactly where it could be used":
+
+| Permitted | Where it would fit at GoodCISO |
+|---|---|
+| **Internal evaluation** — running it, comparing it against another model, measuring quality and throughput | An internal benchmark of image-generation capability, to decide whether the *capability* is worth pursuing with a commercially-licensed model |
+| **Research** — publishing a method, a measurement, or a comparison | A write-up of how a 30B MoE autoregressive image model behaves, or of the quantisation-delta methodology below |
+| **Training and evaluating our own models** | If GoodCISO ever trains or fine-tunes a model, a research-only model can be a *reference* or a *teacher*. It cannot be a component of a product. |
+
+**None of these is an integration.** None of them produces a shipped asset, a demo, or a product feature. They are legitimate but they are not what was asked about.
+
+**And the boundary has one sharp edge.** §3.1 requires that anyone we distribute the Work to must accept the same limitation. So we may not bake these weights into a repository, a container image, or a CI artifact that a customer can pull. Internal use only, and the artefacts of that use are ours to keep.
+
+---
+
+## What would change our mind
+
+The decision is not "no image generation, ever". It is "this model, no". Three things would flip it:
+
+1. **A commercially-licensed alternative.** The capability we would want — a text-to-image model for illustrative surfaces — does not have to be this one. A model under a licence that permits commercial use, with a comparable quantisation story, would change the assessment entirely.
+2. **A permission from NVIDIA** for the specific use. NVIDIA can grant commercial rights under its own licence. That is a legal question with a commercial answer, not an engineering one.
+3. **A commercial need that appears.** We do not have one today. Every raster asset on all four sites is drawn by our own scripts in milliseconds from vector paths, and the brand system is geometric infrastructure *on purpose*. A need that does not exist cannot justify 22 GB of weights.
 
 ---
 

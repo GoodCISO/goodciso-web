@@ -119,3 +119,34 @@ The guidance is 216 guides. Most of it does not apply, and applying it would be 
 | 6 | The **awareness check is added to CI**, so a reintroduced third-party font request fails the build |
 
 **Point 6 is the one that matters.** The same class of defect — a third-party request that leaks visitor data — is exactly what the first-party collector was built to avoid. A guard that says *"no third-party origin may appear in the built pages"* is the general form of this fix, and it is worth far more than the four specific changes.
+
+---
+
+## Delivered
+
+| # | Done when | Result |
+|---|---|---|
+| 1 | The audit reports zero failures on all four sites | **52 checks, 0 failures** |
+| 2 | A visitor can cycle the toggle to "System" and the stored entry is removed | **Verified in a real browser**: System → Dark → Light → System, with the attribute, the meta, localStorage, the computed `color-scheme`, the icon and the aria-label all in sync at every step |
+| 3 | The built pages contain no reference to `fonts.googleapis.com` or `fonts.gstatic.com` | **Zero third-party resources on all four live sites** |
+| 4 | The `color-scheme` meta and the CSS are both present, and the CSS uses the `:has()` mapping rather than hardcoding `light` or `dark` | **Both present** |
+| 5 | The font is served from the site's own origin | **`/assets/fonts/inter-variable.woff2`, 342 KB** |
+| 6 | The check is added to CI, so a reintroduced third-party font request fails the build | **In the build job, passing** |
+
+### Two things the first pass got wrong
+
+**The audit was not in CI.** It was written, it ran locally, and it was never wired into the workflow — so it would have stopped being run the moment the next person changed something. It is now a build step, between the QA gate and the contrast check.
+
+**Two of its rules used the union of every page's HTML**, which cannot detect a page that is wrong. If 17 of 18 pages declared the colour scheme, the 18th would have shipped without it — and that page's native form controls and scrollbars would render for the system scheme while the rest of the site was dark. The same held for the third-party font. Both are now checked **per page**, and both name the pages that fail.
+
+Negative-tested in CI: removing the meta from **one** page fails it, and loading a third-party font on **one** page fails it.
+
+### And the general guard
+
+The audit caught the three specific defects. The general guard is what stops the next one:
+
+> **No built page may load a resource from a third-party origin.**
+
+A `<link>`, a `<script>`, an `<img>`, an `<iframe>`, a `<source>`, a `url(...)`. A **link** to a third party is not a request — the visitor clicks it on purpose — so the guard distinguishes the two, and it runs against the **built** pages, because the source can be clean while the build is not.
+
+It also caught a leftover: the Content Security Policy still *permitted* `fonts.googleapis.com`. The point of the fix is not only that the site stopped making the request — it is that the site stopped permitting it.
