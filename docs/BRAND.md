@@ -8,6 +8,22 @@ GoodCISO is the **company**. AWARE is the **product it sells**. They share
 a component layer, a type scale and a spacing scale, and nothing else.
 Every brand decision below follows from that one distinction.
 
+**The design system's documents.** This file records *the marks*. The
+*design system* — the reasoning behind every colour, type step and spacing
+value — is recorded in four files:
+
+| Document | What it is |
+|---|---|
+| [`DESIGN.md`](DESIGN.md) | The GoodCISO design system as a record of decisions. Every colour with its role, its token and the reason. |
+| [`DESIGN-AWARE.md`](DESIGN-AWARE.md) | The AWARE design system, the same way. |
+| [`SITE-CORPORATE.md`](SITE-CORPORATE.md) | The constitution for `goodciso.org` — identity, mission, voice, architecture, the live sitemap, the roadmap, and what a designer may change freely. |
+| [`SITE-AWARE.md`](SITE-AWARE.md) | The constitution for the three AWARE sites. |
+
+Those four are **checked in CI** by `check_design_docs.py`: every token,
+colour, contrast ratio and source path they name must exist in the built
+CSS and measure true. A document that names a token that does not exist
+fails the build.
+
 ---
 
 ## 1. The two brands

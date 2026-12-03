@@ -13,6 +13,13 @@ The corporate site and the AWARE site **share the token layer and the
 component layer**, and differ only by brand overrides and content. A brand
 never forks the component CSS; it redefines the ramp, and the accent follows.
 
+**The tokens say what each value IS. The design documents say why it is
+that value.** [`docs/DESIGN.md`](../docs/DESIGN.md) is the record of
+decisions for the corporate brand; [`docs/DESIGN-AWARE.md`](../docs/DESIGN-AWARE.md)
+for AWARE. Every colour, type step and spacing value in those documents
+names the token that produces it, and every contrast ratio in them was
+measured — not asserted.
+
 ---
 
 ## Verifying the contrast ratios

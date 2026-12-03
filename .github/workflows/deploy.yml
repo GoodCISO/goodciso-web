@@ -65,6 +65,16 @@ jobs:
         # toggle, and the render-blocking third-party font request.
         run: python3.12 scripts/mwg_audit.py
 
+      - name: Check the design documents against the built tokens
+        # A DESIGN.md is only useful if it is true. This checks that every
+        # token, colour, contrast ratio and source path the four design
+        # documents name exists in the built CSS and measures true.
+        #
+        # It is negative-tested: each of its four checks is broken in
+        # turn, and each must fail. A check that cannot fail is not a
+        # check.
+        run: python3.12 check_design_docs.py
+
       - name: Check the contrast of the built tokens
         # Measures every semantic token pair in the BUILT css against the
         # WCAG 2.2 threshold, resolving the custom properties through the
