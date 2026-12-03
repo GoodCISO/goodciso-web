@@ -489,6 +489,23 @@ git push origin main
 
 6. **`llms-full.txt` was never published.** A previous draft of this note listed it as a lost file — it never existed on the live site and the old build never emitted it. `llms.txt` and `agent-instructions.txt` were preserved correctly.
 
+7. **The AWARE repository is a separate deployment, and this site governs its claims.** `github.com/GoodCISO/aware` is the deployment repo; `localhost:4001/alvin/aware` is a **dev mirror** whose `main` shares a SHA with it, so a PR opened on the Gitea lands nowhere. The two are coupled through `docs/capability-register.md` in **this** repository: it governs what AWARE may be advertised as, so a change to AWARE's implementation is a change to this site's public copy, and the reverse.
+
+   Open PRs on `GoodCISO/aware` as of 2026-12-03:
+
+   | PR | What it is | State |
+   |---|---|---|
+   | #38 | The effect verification — ADR-084 | **Merged** (`669434a9`) |
+   | #39 | Three pre-push hook defects that blocked every new-branch push | Open |
+   | #40 | Wildcard CORS on `src/server.js` — was stranded on the Gitea mirror | Open |
+   | #41 | The effect verification's warnings — 4 majors from the review of #38 | Open |
+
+   **PR #39 should land first.** It is the same hook every other PR has to pass through, and three separate defects in it had been pushing agents toward `--no-verify` for checks they never got to run.
+
+8. **The effect verification is implemented but not exercised in production.** `src/policies/tool-observation-proxy.js` has **no runtime caller** — the two deployed entry points contain no reference to it, and the repo's own ADR-080 records the same for the annotation hooks. So the capability is real, tested, and correct, but nothing constructs it at runtime yet. The register and the site's copy both say exactly that, and they must keep saying it until the proxy is wired. The wiring is tracked on the Coder's board.
+
+9. **The AWARE verifier's evidence is versioned, and versions are not comparable.** `VERIFIER_VERSION` is `1.1.0`. It changed because the fingerprint's *meaning* changed — the type set began holding digests rather than names. Two records labelled with different versions carry digests that cannot be compared, and comparing them reports a change where there is none. A forensic reader must read the version before comparing records.
+
 ---
 
 ## 12. The governing document
