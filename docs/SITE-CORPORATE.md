@@ -129,7 +129,8 @@ The reader is expected to finish it.
   band. 96px section bands (`--gc-space-24`), a 68ch prose measure, a 16ch
   hero headline.
 - **Teal, on off-white.** The brand teal `#00A896` is a *fill* colour; the
-  ramp's darker teal `#007669` carries anything readable (5.29:1).
+  ramp's darker teal `#007669` carries anything readable (5.29:1 —
+  `#007669` on `#F8FAFC`).
 - **17px body.** One pixel larger than the shared default, because an
   advisory site is read.
 - **Flat.** No shadows. Depth comes from a white card on an off-white
@@ -340,7 +341,7 @@ reads it next. **[J]**
 - **Layout within a page.** The grid, the order of bands, whether a card
   grid is 2-up or 3-up (subject to the collapse ladder, which exists to
   stop a grid stranding a single card).
-- **Which component expresses a piece of content**, within the 60 classes
+- **Which component expresses a piece of content**, within the 65 classes
   in the shared layer.
 - **Prose that is not a claim.** The wording of a paragraph that asserts
   nothing about AWARE's implementation state.
@@ -397,7 +398,7 @@ corporate site's headline numbers:
 | Text on bg | 17.06 | 16.33 |
 | Accent text on bg | 5.29 | 10.82 |
 | Focus vs bg (≥3) | 5.29 | 8.09 |
-| Focus vs surface (≥3) | 5.53 | 7.85 |
+| Focus vs surface (≥3) | 5.53 | 7.53 |
 | Focus vs surface-2 (≥3) | 5.05 | 6.86 |
 | Border-strong vs bg (≥3) | 4.55 | 7.85 |
 | On-solid on accent-solid | 5.53 | 8.09 |

@@ -165,9 +165,10 @@ shows is labelled as simulated.** **[F]** The page opens with a
   ground is midnight `#0B1220`, a deep blue-black, never pure black.
 - **Dense, not cramped.** 56px header, `--gc-space-20` (80px) section
   bands, a 76ch body on the docs site.
-- **Signal green is a fill colour.** `#22C55E` measures 2.18:1 on the light
-  ground, so the readable step is green-700 `#15803D` (4.79:1) in light and
-  green-400 `#4ADE80` (10.74:1) in dark.
+- **Signal green is a fill colour.** `#22C55E` measures 2.18:1 (`#22C55E`
+  on `#F8FAFC`) on the light ground, so the readable step is green-700
+  `#15803D` (4.79:1 — `#15803D` on `#F8FAFC`) in light and green-400
+  `#4ADE80` (10.74:1 — `#4ADE80` on `#0B1220`) in dark.
 - **Monospace as a register, not a decoration.** `.gc-mono-label` for
   field names, `.gc-term` for tool and policy names, tabular figures on
   the playground.

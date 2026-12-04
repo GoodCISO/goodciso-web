@@ -32,7 +32,7 @@ The previous site shipped four components with no specification at all —
 in the stylesheet and in no document. Nobody could tell whether they were
 correct, and a coder could not know when it was safe to use one.
 
-This file covers all **60** classes in the layer. A component that is not
+This file covers all **65** classes in the layer. A component that is not
 listed here does not belong in the layer.
 
 The count is enforced, not asserted: `qa.py` fails the build if a class

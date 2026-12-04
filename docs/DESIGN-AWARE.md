@@ -58,7 +58,7 @@ shared green ramp; the corporate brand redefines it in teal. See
 |---|---|
 | **Ground (default)** | Midnight `#0B1220` (`--gc-slate-950`) — the dark theme is the *default* for all three AWARE sites. |
 | **Ground (light)** | Off-white `#F8FAFC` (`--gc-slate-50`) with `#FFFFFF` cards. |
-| **Ink** | Slate-200 `#E2E8F0` in dark, slate-900 `#0F172A` in light. **[M]** 15.19:1 and 17.06:1. |
+| **Ink** | Slate-200 `#E2E8F0` in dark, slate-900 `#0F172A` in light. **[M]** 15.19:1 (`--gc-text` on `--gc-bg`) and 17.06:1 (`--gc-text` on `--gc-bg`). |
 | **The accent** | Signal green — `#22C55E` in dark, `#16A34A` in light. It is a fill colour. |
 | **The voice** | Declarative, specific, quantified. If a number can be given, it is given. If a capability is not shipped, the page says so in the same visual weight as the ones that are. |
 
@@ -153,23 +153,23 @@ resolves them the way a browser would.
 | `--gc-bg` | `#0B1220` | The page. | — |
 | `--gc-surface` | `#111C2E` | Cards, the read-out panel. | — |
 | `--gc-surface-2` | `#16233A` | Table headers, hover, the callout fill. | — |
-| `--gc-border` | `#243350` | Hairlines. | 1.48:1 on bg |
-| `--gc-border-strong` | `#556F9F` | A boundary that must be perceivable. | **3.71:1** on bg |
-| `--gc-text` | `#E2E8F0` | Body and headings. | **15.19:1** on bg |
-| `--gc-text-muted` | `#94A3B8` | Secondary text. | **7.30:1** on bg |
-| `--gc-text-subtle` | `#94A3B8` | The quietest text — the read-out labels. | **7.30:1** on bg |
-| `--gc-accent` | `#22C55E` | Signal green. Fills, icons, the mark's check. | 8.22:1 on bg |
-| `--gc-accent-text` | `#4ADE80` | Accent **as text**: eyebrows, links, list markers, the ALLOW badge. | **10.74:1** on bg |
-| `--gc-accent-solid` | `#22C55E` | The primary button's fill. | 8.22:1 with midnight text |
-| `--gc-accent-on-solid` | `#0B1220` | The text on a solid button — **midnight, not white**. | **8.22:1** on the fill |
+| `--gc-border` | `#243350` | Hairlines. | 1.48:1 (`--gc-border` on `--gc-bg`) |
+| `--gc-border-strong` | `#556F9F` | A boundary that must be perceivable. | 3.71:1 (`--gc-border-strong` on `--gc-bg`) |
+| `--gc-text` | `#E2E8F0` | Body and headings. | 15.19:1 (`--gc-text` on `--gc-bg`) |
+| `--gc-text-muted` | `#94A3B8` | Secondary text. | 7.30:1 (`--gc-text-muted` on `--gc-bg`) |
+| `--gc-text-subtle` | `#94A3B8` | The quietest text — the read-out labels. | 7.30:1 (`--gc-text-subtle` on `--gc-bg`) |
+| `--gc-accent` | `#22C55E` | Signal green. Fills, icons, the mark's check. | 8.22:1 (`--gc-accent` on `--gc-bg`) |
+| `--gc-accent-text` | `#4ADE80` | Accent **as text**: eyebrows, links, list markers, the ALLOW badge. | 10.74:1 (`--gc-accent-text` on `--gc-bg`) |
+| `--gc-accent-solid` | `#22C55E` | The primary button's fill. | 8.22:1 (`--gc-accent-on-solid` on `--gc-accent-solid`) |
+| `--gc-accent-on-solid` | `#0B1220` | The text on a solid button — **midnight, not white**. | 8.22:1 (`--gc-accent-on-solid` on `--gc-accent-solid`) |
 | `--gc-accent-hover` | `#4ADE80` | Hover state. | — |
 | `--gc-accent-soft` | `rgba(34, 197, 94, 0.12)` | The selected surface, at 12%. | — |
-| `--gc-link` | `#4ADE80` | Every link. | **10.74:1** on bg |
-| `--gc-focus` | `#22C55E` | The focus ring. | **8.22:1** on bg |
-| `--gc-ok-text` / `--gc-ok-bg` | `#4ADE80` / `#0E2418` | The "shipped" badge, the ALLOW status. | **9.38:1** on the wash |
-| `--gc-warn-text` / `--gc-warn-bg` | `#FBBF24` / `#2A1F0C` | The "partial" badge, the AUDIT status. | 9.68:1 on the wash |
-| `--gc-danger` / `--gc-danger-bg` | `#F87171` / `#2A1416` | The DENY status. | 6.27:1 on the wash |
-| `--gc-code-bg` / `--gc-code-text` | `#060D18` / `#E2E8F0` | Code blocks. | 15.79:1 |
+| `--gc-link` | `#4ADE80` | Every link. | 10.74:1 (`--gc-link` on `--gc-bg`) |
+| `--gc-focus` | `#22C55E` | The focus ring. | 8.22:1 (`--gc-focus` on `--gc-bg`) |
+| `--gc-ok-text` / `--gc-ok-bg` | `#4ADE80` / `#0E2418` | The "shipped" badge, the ALLOW status. | 9.38:1 (`--gc-ok-text` on `--gc-ok-bg`) |
+| `--gc-warn-text` / `--gc-warn-bg` | `#FBBF24` / `#2A1F0C` | The "partial" badge, the AUDIT status. | 9.68:1 (`--gc-warn-text` on `--gc-warn-bg`) |
+| `--gc-danger` / `--gc-danger-bg` | `#F87171` / `#2A1416` | The DENY status. | 6.27:1 (`--gc-danger` on `--gc-danger-bg`) |
+| `--gc-code-bg` / `--gc-code-text` | `#060D18` / `#E2E8F0` | Code blocks. | 15.79:1 (`--gc-code-bg` on `--gc-code-text`) |
 
 #### Light theme
 
@@ -178,52 +178,55 @@ resolves them the way a browser would.
 | `--gc-bg` | `#F8FAFC` | The page. | — |
 | `--gc-surface` | `#FFFFFF` | Cards. | — |
 | `--gc-surface-2` | `#F1F5F9` | Table headers, hover, callout fill. | — |
-| `--gc-border` | `#E2E8F0` | Hairlines. | 1.23:1 on surface |
-| `--gc-border-strong` | `#64748B` | A perceivable boundary. | **4.55:1** on bg |
-| `--gc-text` | `#0F172A` | Body and headings. | **17.06:1** on bg |
-| `--gc-text-muted` | `#475569` | Secondary text. | **7.24:1** on bg |
-| `--gc-accent` | `#16A34A` | Signal green. Fills, icons. | 3.15:1 on bg |
-| `--gc-accent-text` | `#15803D` | Accent as text. | **4.79:1** on bg |
-| `--gc-accent-solid` | `#15803D` | The primary button's fill. | 5.02:1 with white text |
-| `--gc-accent-on-solid` | `#FFFFFF` | The text on a solid button. | **5.02:1** on the fill |
-| `--gc-link` | `#15803D` | Every link. | **4.79:1** on bg |
-| `--gc-focus` | `#16A34A` | The focus ring. | **3.15:1** on bg |
-| `--gc-ok-text` / `--gc-ok-bg` | `#15803D` / `#F0FDF4` | The "shipped" badge, the ALLOW status. | 4.79:1 on the wash |
-| `--gc-warn-text` / `--gc-warn-bg` | `#B45309` / `#FFFBEB` | The "partial" badge, the AUDIT status. | 4.84:1 on the wash |
-| `--gc-danger` / `--gc-danger-bg` | `#B91C1C` / `#FEF2F2` | The DENY status. | 5.91:1 on the wash |
+| `--gc-border` | `#E2E8F0` | Hairlines. | 1.23:1 (`--gc-border` on `--gc-surface`) |
+| `--gc-border-strong` | `#64748B` | A perceivable boundary. | 4.55:1 (`--gc-border-strong` on `--gc-bg`) |
+| `--gc-text` | `#0F172A` | Body and headings. | 17.06:1 (`--gc-text` on `--gc-bg`) |
+| `--gc-text-muted` | `#475569` | Secondary text. | 7.24:1 (`--gc-text-muted` on `--gc-bg`) |
+| `--gc-accent` | `#16A34A` | Signal green. Fills, icons. | 3.15:1 (`--gc-accent` on `--gc-bg`) |
+| `--gc-accent-text` | `#15803D` | Accent as text. | 4.79:1 (`--gc-accent-text` on `--gc-bg`) |
+| `--gc-accent-solid` | `#15803D` | The primary button's fill. | 5.02:1 (`--gc-accent-on-solid` on `--gc-accent-solid`) |
+| `--gc-accent-on-solid` | `#FFFFFF` | The text on a solid button. | 5.02:1 (`--gc-accent-on-solid` on `--gc-accent-solid`) |
+| `--gc-link` | `#15803D` | Every link. | 4.79:1 (`--gc-link` on `--gc-bg`) |
+| `--gc-focus` | `#16A34A` | The focus ring. | 3.15:1 (`--gc-focus` on `--gc-bg`) |
+| `--gc-ok-text` / `--gc-ok-bg` | `#15803D` / `#F0FDF4` | The "shipped" badge, the ALLOW status. | 4.79:1 (`--gc-ok-text` on `--gc-ok-bg`) |
+| `--gc-warn-text` / `--gc-warn-bg` | `#B45309` / `#FFFBEB` | The "partial" badge, the AUDIT status. | 4.84:1 (`--gc-warn-text` on `--gc-warn-bg`) |
+| `--gc-danger` / `--gc-danger-bg` | `#B91C1C` / `#FEF2F2` | The DENY status. | 5.91:1 (`--gc-danger` on `--gc-danger-bg`) |
 
 ### 4.3 The trap, and the ALLOW badge
 
-**Signal green `#22C55E` measures 2.18:1 on the off-white ground.** **[M]**
+**Signal green `#22C55E` measures 2.18:1 (`#22C55E` on `#F8FAFC`) on the
+off-white ground.** **[M]**
 It is a bright, saturated mid-tone: it cannot carry text at AA (4.5:1). So
 in the light theme it stays the accent *fill* while `--gc-accent-text`
-drops to green-700 `#15803D` at **4.79:1**. **[M]**
+drops to green-700 `#15803D` at **4.79:1** (`#15803D` on `#F8FAFC`). **[M]**
 
 **In the dark theme the direction reverses, and this is where the ALLOW
 badge comes from.** **[M]** On midnight `#0B1220`, green-400 `#4ADE80`
-measures **10.74:1** — far above AA — while green-500 `#22C55E` measures
-**8.22:1**. Both pass. But the badge is *small text on a wash*, and the
+measures **10.74:1** (`#4ADE80` on `#0B1220`) — far above AA — while
+green-500 `#22C55E` measures **8.22:1** (`#22C55E` on `#0B1220`). Both pass. But the badge is *small text on a wash*, and the
 wash is darker still:
 
 | Pair | Measured |
 |---|---|
-| `#4ADE80` on `--gc-ok-bg` `#0E2418` | **9.38:1** |
-| `#22C55E` on `--gc-ok-bg` `#0E2418` | 7.18:1 |
-| `#4ADE80` on `--gc-bg` `#0B1220` | **10.74:1** |
-| `#22C55E` on `--gc-bg` `#0B1220` | 8.22:1 |
+| `#4ADE80` on `#0E2418` | **9.38:1** (`#4ADE80` on `#0E2418`) |
+| `#22C55E` on `#0E2418` | 7.18:1 (`#22C55E` on `#0E2418`) |
+| `#4ADE80` on `#0B1220` | **10.74:1** (`#4ADE80` on `#0B1220`) |
+| `#22C55E` on `#0B1220` | 8.22:1 (`#22C55E` on `#0B1220`) |
 
 **The ALLOW badge uses `#4ADE80`, not `#22C55E`.** The reason is not that
 green-500 fails — it does not. It is that green-400 is the step that
 carries the *badge* with the most headroom while still reading as the same
 green family, and because a status pill is a 12px label where the
-difference between 7.18:1 and 9.38:1 is the difference between legible at
+difference between 7.18:1 (`#22C55E` on `#0E2418`) and 9.38:1 (`#4ADE80` on
+`#0E2418`) is the difference between legible at
 a glance and legible at a squint. **[J]** The rule that follows: **a
 status badge is small text, so it takes the ramp step that is readable as
 text, not the step that is bright as a fill.**
 
 **The focus ring is the same problem in reverse.** **[M]** In the light
-theme, `--gc-focus` is green-600 `#16A34A` at **3.15:1** against the
-ground — but **3.01:1** against `--gc-surface-2` (`#F1F5F9`). It passes,
+theme, `--gc-focus` is green-600 `#16A34A` at **3.15:1** (`#16A34A` on
+`#F8FAFC`) against the ground — but **3.01:1** (`#16A34A` on `#F1F5F9`)
+against `--gc-surface-2` (`#F1F5F9`). It passes,
 by three hundredths of a point, against the *second* surface. That is
 exactly why `contrast.py` checks the focus ring against the background
 **and** the surface **and** the second surface, and why the check exists
@@ -368,7 +371,7 @@ it has already been decided, and the site should look like it knows that.
 
 ## 8. Component principles
 
-The full specification of all **60** classes is
+The full specification of all **65** classes is
 [`packages/ui/README.md`](../packages/ui/README.md). `qa.py` fails the
 build if a class is in the layer and not in that file, or in the file and
 not in the layer.
@@ -471,7 +474,8 @@ would let a build that produced nothing report "ALL CONTRAST CHECKS PASS".
 ### 9.3 The defect the shared layer once shipped
 
 **Every solid button on AWARE, the docs site and the demo rendered white
-on Signal green — 2.28:1, where AA needs 4.5:1.** **[F]**
+on Signal green — 2.28:1 (`#FFFFFF` on `#22C55E`), where AA needs
+4.5:1.** **[F]**
 
 The cause was a fallback declared as `:root, [data-theme="light"]`. Because
 `:root` and `[data-theme="dark"]` have the same specificity (0,1,0), and
@@ -491,8 +495,8 @@ of bug fails the build rather than shipping.
 
 | Not done | Why |
 |---|---|
-| **The brand green is never used as text in the light theme.** | Measured: `#22C55E` is 2.18:1 on `#F8FAFC`. **[M]** |
-| **The brand green is never the light-theme focus ring.** | Measured: `#22C55E` on `#F8FAFC` is 2.18:1 on the light ground; the focus token uses green-600 `#16A34A` at 3.15:1 instead. **[M]** |
+| **The brand green is never used as text in the light theme.** | Measured: `#22C55E` is 2.18:1 (`#22C55E` on `#F8FAFC`). **[M]** |
+| **The brand green is never the light-theme focus ring.** | Measured: `#22C55E` on `#F8FAFC` is 2.18:1 (`#22C55E` on `#F8FAFC`) on the light ground; the focus token uses green-600 `#16A34A` at 3.15:1 (`#16A34A` on `#F8FAFC`) instead. **[M]** |
 | **AWARE's green never appears on goodciso.org.** | A brand's colour crossing to another brand's site is a cross-brand defect, and `qa.py` fails the build when the corporate site's resolved accent is Signal green in **either** theme. **[F]** |
 | **GoodCISO's teal and amber never appear here.** | Symmetrical rule. **[F]** |
 | **No AI-hype visuals.** | No gradient mesh, no glowing orb, no agent illustration. The identity should communicate infrastructure. **[J]** |

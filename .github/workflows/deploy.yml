@@ -70,10 +70,19 @@ jobs:
         # token, colour, contrast ratio and source path the four design
         # documents name exists in the built CSS and measures true.
         #
-        # It is negative-tested: each of its four checks is broken in
-        # turn, and each must fail. A check that cannot fail is not a
-        # check.
+        # Each ratio is measured against the PAIR its own row names, and
+        # each document is scoped to the brand it describes - so a
+        # corporate document cannot quote AWARE's numbers and pass.
         run: python3.12 check_design_docs.py
+
+      - name: Prove the design-document checker can fail
+        # A check that cannot fail is not a check. This breaks each
+        # condition the checker covers, in turn, and requires it to fail.
+        #
+        # It includes the false negative that motivated the rewrite: a
+        # wrong ratio must be caught even when the same number occurs
+        # elsewhere in the document in an unrelated pair.
+        run: python3.12 test_design_docs.py
 
       - name: Check the contrast of the built tokens
         # Measures every semantic token pair in the BUILT css against the
