@@ -14,8 +14,14 @@ A brand never forks the component CSS — it redefines the ramp, and the
 components follow. That is the whole reason the two brands can look
 different without looking unrelated.
 
-This file is the specification. The CSS is the implementation; where the two
-disagree, the CSS is the truth and this file is the bug.
+**This file is the specification. The CSS is the implementation; where the two
+disagree, the CSS is the truth and this file is the bug.**
+
+The **design decisions** — why a value is what it is, and what each colour
+is for — are in [`docs/DESIGN.md`](../../docs/DESIGN.md) (corporate) and
+[`docs/DESIGN-AWARE.md`](../../docs/DESIGN-AWARE.md) (AWARE). The measured
+ratios for every text/background pair are in
+[`../design-tokens/README.md`](../design-tokens/README.md).
 
 ---
 
@@ -26,7 +32,7 @@ The previous site shipped four components with no specification at all —
 in the stylesheet and in no document. Nobody could tell whether they were
 correct, and a coder could not know when it was safe to use one.
 
-This file covers all **60** classes in the layer. A component that is not
+This file covers all **65** classes in the layer. A component that is not
 listed here does not belong in the layer.
 
 The count is enforced, not asserted: `qa.py` fails the build if a class
