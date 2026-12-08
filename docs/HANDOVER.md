@@ -489,18 +489,26 @@ git push origin main
 
 6. **`llms-full.txt` was never published.** A previous draft of this note listed it as a lost file — it never existed on the live site and the old build never emitted it. `llms.txt` and `agent-instructions.txt` were preserved correctly.
 
-7. **The AWARE repository is a separate deployment, and this site governs its claims.** `github.com/GoodCISO/aware` is the deployment repo; `localhost:4001/alvin/aware` is a **dev mirror** whose `main` shares a SHA with it, so a PR opened on the Gitea lands nowhere. The two are coupled through `docs/capability-register.md` in **this** repository: it governs what AWARE may be advertised as, so a change to AWARE's implementation is a change to this site's public copy, and the reverse.
+7. **The AWARE repository is a separate deployment, and this site governs its claims.** `github.com/GoodCISO/aware` is the deployment repo; `localhost:4001/alvin/aware` is a **dev mirror** on Gitea, and its `main` does **not** share a SHA with the deployment repo's — measured 2026-12-08, the mirror's `main` is `163f7546` (up to PR #29) and `github/main` is `1da8a4d5` (up to PR #62). A PR opened on the Gitea mirror therefore lands nowhere. Check states against **`github`**, which is the deployment repo. The two are coupled through `docs/capability-register.md` in **this** repository: it governs what AWARE may be advertised as, so a change to AWARE's implementation is a change to this site's public copy, and the reverse.
 
-   Open PRs on `GoodCISO/aware` as of 2026-12-03:
+   **Do not read PR states from this document.** The list of open PRs on `GoodCISO/aware` changes daily, and a table of states in a handover goes stale on exactly the schedule the states change. Ask the repository:
 
-   | PR | What it is | State |
+   ```bash
+   gh pr list -R GoodCISO/aware --state all --limit 60 \
+     --json number,state,mergedAt,title
+   ```
+
+   Check states against **`github`**, not the mirror. `github/main` is the deployment repo's branch; the Gitea mirror's `main` lags it by many PRs, so a PR opened on the mirror lands nowhere (see the paragraph above).
+
+   What the PRs this note previously listed as open have since become, for the record — all three merged on 2026-12-04 and 2026-12-06:
+
+   | PR | What it was | Landed |
    |---|---|---|
-   | #38 | The effect verification — ADR-084 | **Merged** (`669434a9`) |
-   | #39 | Three pre-push hook defects that blocked every new-branch push | Open |
-   | #40 | Wildcard CORS on `src/server.js` — was stranded on the Gitea mirror | Open |
-   | #41 | The effect verification's warnings — 4 majors from the review of #38 | Open |
+   | #39 | The three pre-push hook defects that blocked every new-branch push — the hook every other PR passes through | 2026-12-06 |
+   | #40 | The wildcard CORS on `src/server.js`, which was stranded on the Gitea mirror | 2026-12-06 |
+   | #41 | The effect verification's warnings — 4 majors from the review of #38 | 2026-12-04 |
 
-   **PR #39 should land first.** It is the same hook every other PR has to pass through, and three separate defects in it had been pushing agents toward `--no-verify` for checks they never got to run.
+   #39 landed, so the hook now scans the pushed tree once and resolves the empty tree as a revision; the push path no longer pushes agents toward `--no-verify`. Later work reopened the pre-push hook area: as of 2026-12-08, PR #55 (a test that pins #39's three fixes), #57 (a ref deletion is not a diff range, so `git push --delete` is not refused) and #58 (a file whose name git quotes was never scanned) are open. Their state is current only in `gh pr list` above.
 
 8. **The effect verification is implemented but not exercised in production.** `src/policies/tool-observation-proxy.js` has **no runtime caller** — the two deployed entry points contain no reference to it, and the repo's own ADR-080 records the same for the annotation hooks. So the capability is real, tested, and correct, but nothing constructs it at runtime yet. The register and the site's copy both say exactly that, and they must keep saying it until the proxy is wired. The wiring is tracked on the Coder's board.
 
