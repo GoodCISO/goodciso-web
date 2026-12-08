@@ -426,7 +426,175 @@ ALLOWED_EXTERNAL_HOSTS = {
 }
 
 
-def check_no_third_party() -> list[str]:
+def check_definition_lists():
+    """Every `dt`/`dd` must be inside a `dl`, as a DIRECT child.
+
+    Lighthouse reports this as `dlitem`. The readout was a
+    `div.gc-readout-row` holding each `dt`/`dd` pair, with no `dl`
+    anywhere - so the definition list was not a definition list.
+
+    This also checks the JavaScript-built markup on the demo site,
+    because the demo's readout is assembled at runtime.
+    """
+    errors = []
+    for site in SITE_ROOTS:
+        root = DIST / site
+        if not root.exists():
+            continue
+        for path in sorted(root.rglob("*.html")):
+            html = path.read_text(encoding="utf-8")
+            # Every dt/dd must be inside some dl.
+            in_dl = "".join(re.findall(r"<dl\b[^>]*>(.*?)</dl>", html, re.S))
+            outside = len(re.findall(r"</?d[td][\s>]", html)) - len(
+                re.findall(r"</?d[td][\s>]", in_dl)
+            )
+            if outside > 0:
+                errors.append(
+                    f"{site}/{path.relative_to(root)}: {outside} dt/dd outside a dl"
+                )
+            # And no wrapper div may sit between the dl and its dt/dd.
+            for m in re.finditer(r"<dl\b[^>]*>(.*?)</dl>", html, re.S):
+                if re.search(r"<div[^>]*>\s*</?d[td][\s>]", m.group(1)):
+                    errors.append(
+                        f"{site}/{path.relative_to(root)}: a dt/dd is wrapped in a "
+                        f"div inside a dl"
+                    )
+    # The demo builds its readout at runtime.
+    js = DIST / "demo" / "assets" / "playground.js"
+    if js.exists():
+        text = js.read_text(encoding="utf-8")
+        if "gc-readout-row" in text:
+            errors.append("demo: the playground JS still wraps dt/dd in a div")
+        if "<dl class=\"gc-readout\">" not in text and "<dl class='gc-readout'>" not in text:
+            errors.append("demo: the playground JS does not build a dl")
+    if errors:
+        print(f"[FAIL] definition lists  {len(errors)} errors")
+        for e in errors[:15]:
+            print("    ERROR  ", e)
+        return errors
+    print("[PASS] definition lists  every dt/dd is inside a dl")
+    return []
+
+
+def check_logo_accessible_name():
+    """A logo's accessible name must match its VISIBLE text and name
+    the RIGHT brand.
+
+    Lighthouse reports this as `label-content-name-mismatch`. On
+    docs.aware.goodciso.org the AWARE logo announced itself as
+    "GoodCISO", because the docs and demo sites never set `logo_label`
+    and inherited the dataclass default.
+
+    That is a cross-brand leak in the ACCESSIBLE NAME - the same class
+    of defect as AWARE green appearing on goodciso.org, which the
+    visual brand guard already catches. This catches the name, which a
+    colour check cannot.
+    """
+    errors = []
+    for site in SITE_ROOTS:
+        root = DIST / site
+        if not root.exists():
+            continue
+        for path in sorted(root.rglob("*.html")):
+            html = path.read_text(encoding="utf-8")
+            for m in re.finditer(
+                r'<a[^>]*class="[^"]*gc-logo[^"]*"[^>]*aria-label="([^"]*)"[^>]*>(.*?)</a>',
+                html, re.S,
+            ):
+                label, inner = m.group(1), m.group(2)
+                visible = " ".join(re.sub(r"<[^>]+>", " ", inner).split())
+                if not visible:
+                    continue
+                word = visible.split()[0].lower()
+                if word not in label.lower():
+                    errors.append(
+                        f"{site}/{path.relative_to(root)}: the logo reads "
+                        f"{visible!r} but its accessible name is {label!r}"
+                    )
+                # The name must not announce the OTHER brand's name on
+                # its own. "AWARE - by GoodCISO" is correct on an AWARE
+                # site; "GoodCISO" alone is not.
+                other = "goodciso" if word == "aware" else "aware"
+                if other in label.lower() and word not in label.lower():
+                    errors.append(
+                        f"{site}/{path.relative_to(root)}: the logo's accessible "
+                        f"name {label!r} announces the other brand"
+                    )
+    if errors:
+        print(f"[FAIL] logo name  {len(errors)} errors")
+        for e in errors[:15]:
+            print("    ERROR  ", e)
+        return errors
+    print("[PASS] logo name  every logo's accessible name matches its visible text")
+    return []
+
+
+def check_robots_tokens():
+    """Every AI-crawler token in robots.txt must be spelled exactly.
+
+    `GoogleExtended` matched NOTHING. The token is `Google-Extended`,
+    with a hyphen - so the rule that was supposed to permit Gemini's
+    grounding was inert.
+
+    Nothing in the build could see it: the token is not a URL, not a
+    colour, and the file parses as valid robots.txt either way. A
+    crawler reading the file falls back to the wildcard rule, so the
+    site still works - which is exactly why the defect survived.
+
+    So the tokens are checked against the exact spellings the crawlers
+    publish. The list is the crawlers that matter for a site that
+    WANTS to be cited.
+    """
+    # The tokens, with the reason each is wanted.
+    wanted = {
+        "Googlebot": "Google's search crawler",
+        "Google-Extended": "Gemini grounding and Gemini training",
+        "GPTBot": "OpenAI training",
+        "ChatGPT-User": "ChatGPT's user-fetching crawler",
+        "OAI-SearchBot": "OpenAI search",
+        "PerplexityBot": "Perplexity",
+        "Perplexity-User": "Perplexity, user-initiated",
+        "ClaudeBot": "Anthropic training",
+        "Claude-SearchBot": "Claude's search crawler",
+        "Claude-User": "Claude, user-initiated",
+    }
+    # The spellings that are NOT tokens. Each of these was written in
+    # the file at some point, and each matches nothing.
+    wrong = {
+        "GoogleExtended": "the token is Google-Extended, with a hyphen",
+        "AnthropicAI": "the tokens are ClaudeBot, Claude-SearchBot and Claude-User",
+        "OpenAISearchBot": "the token is OAI-SearchBot",
+    }
+    errors = []
+    for site in SITE_ROOTS:
+        root = DIST / site
+        if not root.exists():
+            continue
+        robots = root / "robots.txt"
+        if not robots.exists():
+            errors.append(f"{site}: no robots.txt")
+            continue
+        text = robots.read_text(encoding="utf-8")
+        declared = {
+            m.group(1).strip()
+            for m in re.finditer(r"^\s*User-agent:\s*(\S+)\s*$", text, re.M | re.I)
+        }
+        for token in wanted:
+            if token not in declared:
+                errors.append(f"{site}: robots.txt does not declare {token} ({wanted[token]})")
+        for bad, why in wrong.items():
+            if bad in declared:
+                errors.append(f"{site}: robots.txt declares {bad}, which matches no crawler - {why}")
+    if errors:
+        print(f"[FAIL] robots tokens  {len(errors)} errors")
+        for e in errors[:15]:
+            print("    ERROR  ", e)
+        return errors
+    print("[PASS] robots tokens  every AI-crawler token is spelled exactly")
+    return []
+
+
+def check_no_third_party():
     """No built page may reference a third-party origin.
 
     A stylesheet, a script, an image or a font loaded from someone
@@ -1004,7 +1172,12 @@ def check_site(site: str) -> dict:
         prev = 0
         for lv in p.h_levels:
             if prev and lv > prev + 1:
-                warnings.append(f"{url}: heading jump h{prev}->h{lv}")
+                # An ERROR, not a warning. This check existed and
+                # reported the defect on every build - as a warning,
+                # which cannot fail the build. Lighthouse calls the
+                # same thing `heading-order` and scores it as an
+                # accessibility failure, so it is one here too.
+                errors.append(f"{url}: heading jump h{prev}->h{lv}")
             prev = lv
 
         # --- images ---
@@ -1252,6 +1425,10 @@ def main():
     else:
         print("[PASS] redirects     no redirect shadows a real page")
 
+    robots_errors = check_robots_tokens()
+    dl_errors = check_definition_lists()
+    logo_errors = check_logo_accessible_name()
+
     spec_errors = check_component_spec()
     if spec_errors:
         print(f"[FAIL] component spec  {len(spec_errors)} errors")
@@ -1264,6 +1441,9 @@ def main():
         sum(len(r["errors"]) for r in all_res)
         + len(spec_errors)
         + len(shadow_errors)
+        + len(dl_errors)
+        + len(logo_errors)
+        + len(robots_errors)
         + len(analytics_errors)
         + len(llms_errors)
         + len(playground_errors)

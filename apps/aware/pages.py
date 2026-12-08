@@ -86,6 +86,7 @@ PAGES = [
       <a class="gc-btn gc-btn-secondary gc-btn-lg" href="https://github.com/GoodCISO/aware">View on GitHub</a>
       <a class="gc-btn gc-btn-ghost gc-btn-lg" href="https://docs.aware.goodciso.org">Documentation</a>
     </div>
+    <h2 class="gc-visually-hidden">What AWARE does</h2>
     <div class="gc-grid gc-grid-4">
       <div class="gc-card">
         <span class="gc-badge gc-badge-shipped">Implemented</span>
@@ -129,15 +130,15 @@ PAGES = [
       <div class="gc-card">
         <h3>The chain of authority</h3>
         <p class="gc-muted">Each stage is a place where an agent&rsquo;s authority can be checked, narrowed or cut. AWARE implements the highlighted stages today.</p>
-        <div class="gc-readout gc-mt-4">
-          <div class="gc-readout-row"><dt>Intent</dt><dd>declared by the operator</dd></div>
-          <div class="gc-readout-row"><dt>Identity</dt><dd><span class="gc-status gc-status-allow">implemented</span> non-human identity, revocable credential</dd></div>
-          <div class="gc-readout-row"><dt>Delegated authority</dt><dd><span class="gc-status gc-status-none">roadmap</span> no delegation graph yet</dd></div>
-          <div class="gc-readout-row"><dt>Policy</dt><dd><span class="gc-status gc-status-allow">implemented</span> deny-by-default evaluation</dd></div>
-          <div class="gc-readout-row"><dt>Commit Guard</dt><dd><span class="gc-status gc-status-none">roadmap</span> atomic commit not implemented</dd></div>
-          <div class="gc-readout-row"><dt>Verified execution</dt><dd><span class="gc-status gc-status-none">roadmap</span> no target-side receipt</dd></div>
-          <div class="gc-readout-row"><dt>Evidence</dt><dd><span class="gc-status gc-status-allow">implemented</span> hash-chained, exportable</dd></div>
-        </div>
+        <dl class="gc-readout gc-mt-4">
+          <dt>Intent</dt><dd>declared by the operator</dd>
+          <dt>Identity</dt><dd><span class="gc-status gc-status-allow">implemented</span> non-human identity, revocable credential</dd>
+          <dt>Delegated authority</dt><dd><span class="gc-status gc-status-none">roadmap</span> no delegation graph yet</dd>
+          <dt>Policy</dt><dd><span class="gc-status gc-status-allow">implemented</span> deny-by-default evaluation</dd>
+          <dt>Commit Guard</dt><dd><span class="gc-status gc-status-none">roadmap</span> atomic commit not implemented</dd>
+          <dt>Verified execution</dt><dd><span class="gc-status gc-status-none">roadmap</span> no target-side receipt</dd>
+          <dt>Evidence</dt><dd><span class="gc-status gc-status-allow">implemented</span> hash-chained, exportable</dd>
+        </dl>
       </div>
     </div>
   </div>
@@ -186,6 +187,7 @@ PAGES = [
 </section>
 <section class="gc-section">
   <div class="gc-container">
+    <h2 class="gc-visually-hidden">What AWARE does</h2>
     <div class="gc-grid gc-grid-2">
       <div class="gc-card">
         <span class="gc-badge gc-badge-shipped">Implemented</span>
@@ -315,6 +317,7 @@ PAGES = [
   <p class="gc-hero-sub">Five levels classify how much autonomy an agent is granted. Every agent is assigned a level before it acts, and promotions are recorded as validated events.</p>
 </div></section>
 <section class="gc-section"><div class="gc-container">
+  <h2 class="gc-visually-hidden">The five autonomy levels</h2>
   <div class="gc-grid gc-grid-5">
     <div class="gc-card"><span class="gc-term">T0</span><h3 class="gc-mt-4">Audit Trail</h3><p class="gc-muted">Every action is logged. Foundational, always on.</p></div>
     <div class="gc-card"><span class="gc-term">T1</span><h3 class="gc-mt-4">Crypto Identity</h3><p class="gc-muted">Every agent gets a non-human identity. Foundational, always on.</p></div>
@@ -622,6 +625,7 @@ console.log(decision.reason);    // why</code></pre>
   <p class="gc-hero-sub">Each scenario below names the AWARE capability it relies on and states that capability&rsquo;s implementation state. Scenarios are constructed, not drawn from named customer deployments.</p>
 </div></section>
 <section class="gc-section"><div class="gc-container">
+  <h2 class="gc-visually-hidden">Scenarios</h2>
   <div class="gc-grid gc-grid-2">
     <div class="gc-card">
       <h3>Enterprise agent governance</h3>
@@ -783,6 +787,7 @@ console.log(decision.reason);    // why</code></pre>
 <section class="gc-hero gc-hero-sm"><div class="gc-container">
   <span class="gc-eyebrow">Get started</span><h1>Pick your entry point</h1>
 </div></section>
+<section class="gc-section"><h2 class="gc-visually-hidden">Three ways in</h2>
 <section class="gc-section"><div class="gc-container gc-grid gc-grid-3">
   <div class="gc-card">
     <h3>Install the package</h3>

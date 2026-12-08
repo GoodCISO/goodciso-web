@@ -125,6 +125,7 @@ CORPORATE = [
   <div class="gc-container">
     <span class="gc-eyebrow">Services</span>
     <h2>Where we help</h2>
+    <h2 class="gc-visually-hidden">Our services</h2>
     <div class="gc-grid gc-grid-2">
       <div class="gc-card"><h3><a href="/services/ai-security">AI Security &amp; Governance</a></h3><p class="gc-muted">Agentic risk, autonomous system governance, identity, delegated authority, risk management and the operational controls that make autonomy defensible.</p></div>
       <div class="gc-card"><h3><a href="/services/ciso-advisory">CISO Advisory</a></h3><p class="gc-muted">Security leadership and strategy: operating models, risk management, and governance a board can actually use.</p></div>
@@ -977,6 +978,7 @@ docker compose -f docker-compose.coordinator.yml up -d   # coordinator only</cod
     _d("t0-t4", "T0-T4 constraints", "The five autonomy tiers, what they mean, and how promotions are recorded.",
        _docs_layout("T0-T4 constraints", """
 <h1>T0-T4 constraints</h1>
+<h2 class="gc-visually-hidden">The five autonomy levels</h2>
 <div class="gc-grid gc-grid-5">
   <div class="gc-card"><span class="gc-term">T0</span><h3 class="gc-mt-4">Audit Trail</h3><p class="gc-muted">Every action is logged. Foundational, always on.</p></div>
   <div class="gc-card"><span class="gc-term">T1</span><h3 class="gc-mt-4">Crypto Identity</h3><p class="gc-muted">A non-human identity for every agent. Foundational, always on.</p></div>

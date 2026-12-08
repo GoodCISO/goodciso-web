@@ -287,9 +287,30 @@ body { font-feature-settings: "tnum"; }
 .gc-scenario:hover { border-color: var(--gc-border-strong); }
 .gc-scenario[aria-pressed="true"] { border-color: var(--gc-accent); background: var(--gc-accent-soft); }
 .gc-readout { font-family: var(--gc-font-mono); font-size: var(--gc-text-sm); }
-.gc-readout-row { display: grid; grid-template-columns: 190px minmax(0,1fr); gap: var(--gc-space-3); padding: var(--gc-space-2) 0; border-bottom: 1px solid var(--gc-border); }
-.gc-readout-row dt { color: var(--gc-text-subtle); }
-.gc-readout-row dd { margin: 0; color: var(--gc-text); overflow-wrap: anywhere; }
+/* The readout is a definition list. The `dt` and `dd` are DIRECT
+   children of the `dl` - which is what the HTML spec requires, and what
+   axe checks. It was a `div.gc-readout-row` wrapper holding each pair,
+   which axe reports as `dlitem`.
+
+   So the grid is on the `dl` itself, with two columns, and the pairs
+   alternate dt/dd - which means each pair lands on its own line. */
+/* Visually hidden, present for assistive technology. Not `display:none`
+   and not `visibility:hidden` - both of those remove it from the
+   accessibility tree entirely, which would defeat the purpose. */
+.gc-visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gc-readout { display: grid; grid-template-columns: 190px minmax(0,1fr); column-gap: var(--gc-space-3); row-gap: 0; margin: 0; }
+.gc-readout dt { color: var(--gc-text-subtle); padding: var(--gc-space-3) 0; border-top: 1px solid var(--gc-border); }
+.gc-readout dd { margin: 0; color: var(--gc-text); overflow-wrap: anywhere; padding: var(--gc-space-3) 0; border-top: 1px solid var(--gc-border); }
 @media (max-width: 900px) { .gc-play { grid-template-columns: 1fr; } .gc-play-side { position: static; } }
 """
     return ""
@@ -311,7 +332,24 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
             f'<li><a href="{esc(l.href)}"{(" rel=\"noopener\"" if l.external else "")}>{esc(l.label)}</a></li>'
             for l in links
         )
-        footer_cols.append(f"<div><h4>{esc(head)}</h4><ul>{items}</ul></div>")
+        # h3, not h4. The document outline is h1 (the page) -> h2 (its
+        # sections) -> h3 (their subsections). The footer's column
+        # headings sit at the same depth as the page's h3 subsections, so
+        # h4 SKIPPED a level - which axe reports as `heading-order` and
+        # Lighthouse as an accessibility failure on all four sites.
+        footer_cols.append(f"<div><h3>{esc(head)}</h3><ul>{items}</ul></div>")
+
+    # The footer is a top-level REGION of the page, so it needs a region
+    # heading of its own. Without one, a page whose only other heading
+    # is the h1 - the demo page - goes h1 -> h3 and skips a level, which
+    # axe reports as `heading-order`.
+    #
+    # The corporate and docs pages passed only by accident: they have an
+    # h2 section before the footer. The demo page has just an h1, so it
+    # failed. The fix belongs in the footer, not in each page.
+    footer_heading = (
+        '<h2 class="gc-visually-hidden">Site footer</h2>'
+    )
 
     logo = site.logo_svg
     # The corporate site uses the ORIGINAL wordmark — "Good" in the
@@ -450,6 +488,7 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
 </main>
 <footer class="gc-footer">
   <div class="gc-container">
+    {footer_heading}
     <div class="gc-footer-grid">
       <div>
         <a class="gc-logo" href="/" aria-label="{esc(site.logo_label)}">{logo}{logo_text}</a>

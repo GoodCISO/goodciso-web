@@ -121,6 +121,13 @@ jobs:
         # letterforms against the commissioned vector's.
         run: python3.12 test_wordmark_surfaces.py
 
+      - name: Prove the Lighthouse guards can fail
+        # Each guard added for the findings Chrome DevTools surfaced
+        # must be proven able to fail. A guard that cannot fail is
+        # decoration - and the heading-jump check existed for months as
+        # a WARNING, which cannot fail a build at all.
+        run: python3.12 test_lighthouse_guards.py
+
       - name: Prove the checks can fail
         # A check that cannot fail is not a check. The brand guard in
         # qa.py is what stops AWARE's mark being served on goodciso.org

@@ -392,17 +392,39 @@ def robots_txt(domain: str, out: Path, allow_all=True):
 {'Allow: /' if allow_all else 'Disallow: /'}
 
 # AI and search crawlers are welcome; this site is written for machines to read too.
+#
+# The tokens are grouped by what they DO, because the distinction
+# matters: a "search" token fetches pages when an engine answers, so
+# blocking it removes the site from answers; a "training" token affects
+# training only.
+#
+# The spelling of each token matters and is not guessable:
+#   - Google-Extended has a HYPHEN. "GoogleExtended" - which is what
+#     this file said until 2026-12-07 - matches nothing, so the rule
+#     meant to permit Gemini's grounding was inert.
+#   - Anthropic's crawlers are ClaudeBot, Claude-SearchBot and
+#     Claude-User. "AnthropicAI" is not one of them.
+User-agent: Googlebot
+Allow: /
+User-agent: Google-Extended
+Allow: /
 User-agent: GPTBot
 Allow: /
 User-agent: ChatGPT-User
 Allow: /
-User-agent: GoogleExtended
+User-agent: OAI-SearchBot
 Allow: /
 User-agent: PerplexityBot
 Allow: /
-User-agent: AnthropicAI
+User-agent: Perplexity-User
 Allow: /
-User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: Applebot-Extended
 Allow: /
 
 Sitemap: {domain}/sitemap.xml
@@ -454,6 +476,12 @@ def main():
             footer_links=D_FOOTER,
             brand_css=B.brand_css_for(Site(key="docs", out_dir=None, domain="", title_suffix="", nav=[], footer_links=[])),
             logo_svg=B.AWARE_LOGO,
+            # The accessible name must match the VISIBLE text, which on
+            # this site is AWARE's wordmark. It inherited the dataclass's
+            # "GoodCISO" default, so a screen reader was told the AWARE
+            # logo link was called "GoodCISO" - a cross-brand leak in the
+            # accessible name, which the visual brand guard could not see.
+            logo_label="AWARE — by GoodCISO, home",
             tagline=D_TAGLINE,
             og_image="/og.png",
         ),
@@ -466,6 +494,9 @@ def main():
             footer_links=M_FOOTER,
             brand_css=B.brand_css_for(Site(key="demo", out_dir=None, domain="", title_suffix="", nav=[], footer_links=[])),
             logo_svg=B.AWARE_LOGO,
+            # The accessible name must match the VISIBLE text, which on
+            # this site is AWARE's wordmark. See the docs site above.
+            logo_label="AWARE — by GoodCISO, home",
             tagline=M_TAGLINE,
             og_image="/og.png",
         ),
