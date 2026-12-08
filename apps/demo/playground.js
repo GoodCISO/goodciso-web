@@ -269,12 +269,12 @@
 
     var ev = '';
     scenario.evidence.forEach(function (row) {
-      ev += '<div class="gc-readout-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+      ev += '<dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd>';
     });
 
     var ev2 = '';
     scenario.evaluation.forEach(function (row) {
-      ev2 += '<div class="gc-readout-row"><dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd></div>';
+      ev2 += '<dt>' + esc(row[0]) + '</dt><dd>' + esc(row[1]) + '</dd>';
     });
 
     host.innerHTML =
@@ -286,31 +286,31 @@
         '<p class="gc-muted">' + esc(scenario.intent) + '</p>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Identity</h3>' +
-        '<div class="gc-readout">' +
-          '<div class="gc-readout-row"><dt>Agent</dt><dd>' + esc(scenario.agent.id) + '</dd></div>' +
-          '<div class="gc-readout-row"><dt>Constraint level</dt><dd>' + esc(scenario.agent.tier) + '</dd></div>' +
-          '<div class="gc-readout-row"><dt>State</dt><dd>' + esc(scenario.agent.state) + '</dd></div>' +
+        '<dl class="gc-readout">' +
+          '<dt>Agent</dt><dd>' + esc(scenario.agent.id) + '</dd>' +
+          '<dt>Constraint level</dt><dd>' + esc(scenario.agent.tier) + '</dd>' +
+          '<dt>State</dt><dd>' + esc(scenario.agent.state) + '</dd>' +
         '</div>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Requested action</h3>' +
-        '<div class="gc-readout">' +
-          '<div class="gc-readout-row"><dt>Tool</dt><dd>' + esc(scenario.call.tool) + '</dd></div>' +
-          '<div class="gc-readout-row"><dt>Risk level</dt><dd>' + esc(scenario.call.risk) + '</dd></div>' +
-          '<div class="gc-readout-row"><dt>Data tier</dt><dd>' + esc(scenario.call.dataTier) + '</dd></div>' +
-          '<div class="gc-readout-row"><dt>Authority</dt><dd>' + esc(scenario.authority) + '</dd></div>' +
+        '<dl class="gc-readout">' +
+          '<dt>Tool</dt><dd>' + esc(scenario.call.tool) + '</dd>' +
+          '<dt>Risk level</dt><dd>' + esc(scenario.call.risk) + '</dd>' +
+          '<dt>Data tier</dt><dd>' + esc(scenario.call.dataTier) + '</dd>' +
+          '<dt>Authority</dt><dd>' + esc(scenario.authority) + '</dd>' +
         '</div>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Policy evaluation</h3>' +
-        '<div class="gc-readout">' + ev2 + '</div>' +
+        '<dl class="gc-readout">' + ev2 + '</dl>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Decision</h3>' +
-        '<div class="gc-readout">' +
-          '<div class="gc-readout-row"><dt>Decision</dt><dd><span class="gc-status ' + statusClass(scenario.decision) + '">' + esc(scenario.decision) + '</span></dd></div>' +
-          '<div class="gc-readout-row"><dt>Reason</dt><dd>' + esc(scenario.reason) + '</dd></div>' +
+        '<dl class="gc-readout">' +
+          '<dt>Decision</dt><dd><span class="gc-status ' + statusClass(scenario.decision) + '">' + esc(scenario.decision) + '</span></dd>' +
+          '<dt>Reason</dt><dd>' + esc(scenario.reason) + '</dd>' +
         '</div>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Evidence recorded</h3>' +
-        '<div class="gc-readout">' + ev + '</div>' +
+        '<dl class="gc-readout">' + ev + '</dl>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Execution</h3>' +
         '<p class="gc-muted">' + esc(scenario.execution) + '</p>' +
