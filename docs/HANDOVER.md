@@ -498,8 +498,6 @@ git push origin main
      --json number,state,mergedAt,title
    ```
 
-   Check states against **`github`**, not the mirror. `github/main` is the deployment repo's branch; the Gitea mirror's `main` lags it by many PRs, so a PR opened on the mirror lands nowhere (see the paragraph above).
-
    What the PRs this note previously listed as open have since become, for the record — all three merged on 2026-12-04 and 2026-12-06:
 
    | PR | What it was | Landed |
