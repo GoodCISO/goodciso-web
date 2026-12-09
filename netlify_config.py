@@ -113,19 +113,31 @@ SECURITY_TXT_PATH = "security.txt"
 # tight by construction. style-src needs 'unsafe-inline' because the
 # component layer sets inline styles (the grid gap, the inline CSS custom
 # properties on cards).
-def _jsonld_hashes() -> str:
-    """The CSP hashes for every JSON-LD block in the built sites.
+def _jsonld_hashes(site: str) -> str:
+    """The CSP hashes for ONE site's JSON-LD blocks.
 
     The structured data is a <script> element, and the policy forbids
     inline script. A HASH is the standard way to permit exactly those
     blocks and nothing else: it does not re-admit inline execution
     generally, and it does not need 'unsafe-inline'.
 
-    They are COLLECTED from the built pages rather than hand-listed,
+    The hashes are COLLECTED from the built pages rather than hand-listed,
     because a hand-listed hash goes stale the moment a page's
     description changes - and a stale hash means the browser silently
     DROPS the structured data, which is worse than not having it,
     because the page looks like it has it.
+
+    There is exactly ONE hash per site, because the JSON-LD describes
+    the SITE rather than the page, so its payload is identical on every
+    page of a site. That is not an optimisation - it is a requirement:
+    Chrome accepts AT MOST TWO hash sources in one CSP directive. I
+    measured it: 2 is accepted, 3 is rejected with "the source list
+    contains an invalid source". A per-page payload would need one hash
+    per page, and every one of them would be ignored.
+
+    It is per SITE, not pooled across all four: each site has its own
+    netlify.toml and its own policy. Pooling them gave one header with
+    four hashes, which my own assertion caught.
     """
     import base64
     import hashlib
@@ -134,7 +146,10 @@ def _jsonld_hashes() -> str:
     dist = ROOT / "dist"
     if not dist.exists():
         return ""
-    for html in dist.rglob("*.html"):
+    site_root = dist / site
+    if not site_root.exists():
+        return ""
+    for html in site_root.rglob("*.html"):
         try:
             body = html.read_text(encoding="utf-8")
         except Exception:
@@ -149,32 +164,67 @@ def _jsonld_hashes() -> str:
                     hashlib.sha256(payload.encode("utf-8")).digest()
                 ).decode()
             )
+    if len(out) > 2:
+        raise SystemExit(
+            f"the CSP would carry {len(out)} hashes and Chrome accepts at "
+            "most two per directive. The JSON-LD must be identical on "
+            "every page of a site - see json_ld_for in build.py."
+        )
     return " ".join(sorted(out))
 
 
-_JSONLD_HASHES = _jsonld_hashes()
+def _csp_for(site: str) -> str:
+    """The Content-Security-Policy for ONE site.
 
+    Each site has its own netlify.toml and its own policy, so each
+    site's JSON-LD hash is its own. A single shared policy would carry
+    every site's hashes, and Chrome accepts at most two per directive.
+    """
+    return (
+       "default-src 'self'; "
+       "script-src 'self'" + ((" " + _jsonld_hashes(site)) if _jsonld_hashes(site) else "") + "; "
+       "style-src 'self' 'unsafe-inline'; "
+       "font-src 'self'; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "object-src 'none'"
+    )
+
+
+# The policy WITHOUT any JSON-LD hash. Each site gets its own, with
+# its own hash, through _csp_for. This is the shape of the policy that
+# does not depend on the build.
 CSP = (
    "default-src 'self'; "
-   "script-src 'self'" + ((" " + _JSONLD_HASHES) if _JSONLD_HASHES else "") + "; "
+   "script-src 'self'; "
    "style-src 'self' 'unsafe-inline'; "
    "font-src 'self'; "
-    "img-src 'self' data:; "
-    "connect-src 'self'; "
-    "form-action 'self'; "
-    "frame-ancestors 'none'; "
-    "base-uri 'self'; "
-    "object-src 'none'"
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "object-src 'none'"
 )
 
-BASE_HEADERS = f"""
+def _base_headers(key: str) -> str:
+    """The security headers for one site.
+
+    Per-site, because the Content-Security-Policy is: each site's JSON-LD
+    has its own hash, and Chrome accepts at most two hash sources in one
+    directive.
+    """
+    return f"""
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     X-XSS-Protection = "0"
-    Content-Security-Policy = "{CSP}"
+    Content-Security-Policy = "{_csp_for(key)}"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
     Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
@@ -271,7 +321,7 @@ def write_site(key, name, extra=""):
         (fn_dir / "analytics.mjs").write_text(fn_text, encoding="utf-8")
 
     cfg = (
-        f"[build]\n  publish = \".\"\n\n{BASE_HEADERS}{extra}{FUNCTIONS_BLOCK}"
+        f"[build]\n  publish = \".\"\n\n{_base_headers(key)}{extra}{FUNCTIONS_BLOCK}"
     )
     (d / "netlify.toml").write_text(cfg, encoding="utf-8")
     return d

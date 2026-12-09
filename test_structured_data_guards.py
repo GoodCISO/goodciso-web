@@ -201,6 +201,38 @@ def main() -> int:
         "a malformed <lastmod> is caught", "sitemap lastmod", bad_lastmod,
     )
 
+    def too_many_hashes(targets, tomls):
+        # Chrome accepts AT MOST TWO hash sources in one CSP directive.
+        # A third is rejected, and every hash in an over-long list is
+        # IGNORED - so the structured data is silently dropped on every
+        # page while the page looks like it has it.
+        #
+        # This is the defect that shipped once. It is invisible in the
+        # HTML: the JSON-LD is present, the page looks right, and the
+        # only symptom is a console error.
+        import hashlib as _h
+        import base64 as _b
+        for t in tomls:
+            body = t.read_text(encoding="utf-8")
+            # The extra hashes must be DISTINCT. Chrome counts distinct
+            # sources in the list, not the list's length - five
+            # identical hashes are one source. (They were identical the
+            # first time, and the guard's `set` collapsed them, so the
+            # count stayed at 2 and the test passed for the wrong
+            # reason.)
+            extra = " ".join(
+                "sha256-" + _b.b64encode(
+                    _h.sha256(f"extra-{i}".encode()).digest()
+                ).decode()
+                for i in range(5)
+            )
+            body = body.replace("script-src 'self'", "script-src 'self' " + extra)
+            t.write_text(body, encoding="utf-8")
+
+    expect_fail(
+        "a CSP with more than two hashes is caught", "structured data", too_many_hashes,
+    )
+
     # ------------------------------------------------------------------
     # The clean build must still pass
     # ------------------------------------------------------------------
