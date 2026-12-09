@@ -128,6 +128,14 @@ jobs:
         # a WARNING, which cannot fail a build at all.
         run: python3.12 test_lighthouse_guards.py
 
+      - name: Prove the structured-data and lastmod guards can fail
+        # A guard that cannot fail is not a guard. This breaks each
+        # condition the two new guards cover, in turn, and requires
+        # them to fail - including the one that matters most: a CSP
+        # hash that has gone stale, which the browser would honour by
+        # silently DROPPING the structured data.
+        run: python3.12 test_structured_data_guards.py
+
       - name: Prove the checks can fail
         # A check that cannot fail is not a check. The brand guard in
         # qa.py is what stops AWARE's mark being served on goodciso.org

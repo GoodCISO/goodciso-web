@@ -113,9 +113,50 @@ SECURITY_TXT_PATH = "security.txt"
 # tight by construction. style-src needs 'unsafe-inline' because the
 # component layer sets inline styles (the grid gap, the inline CSS custom
 # properties on cards).
+def _jsonld_hashes() -> str:
+    """The CSP hashes for every JSON-LD block in the built sites.
+
+    The structured data is a <script> element, and the policy forbids
+    inline script. A HASH is the standard way to permit exactly those
+    blocks and nothing else: it does not re-admit inline execution
+    generally, and it does not need 'unsafe-inline'.
+
+    They are COLLECTED from the built pages rather than hand-listed,
+    because a hand-listed hash goes stale the moment a page's
+    description changes - and a stale hash means the browser silently
+    DROPS the structured data, which is worse than not having it,
+    because the page looks like it has it.
+    """
+    import base64
+    import hashlib
+    import re as _re
+    out = set()
+    dist = ROOT / "dist"
+    if not dist.exists():
+        return ""
+    for html in dist.rglob("*.html"):
+        try:
+            body = html.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        for m in _re.finditer(
+            r'<script type="application/ld\+json"[^>]*>(.*?)</script>', body, _re.S
+        ):
+            payload = m.group(1)
+            out.add(
+                "sha256-"
+                + base64.b64encode(
+                    hashlib.sha256(payload.encode("utf-8")).digest()
+                ).decode()
+            )
+    return " ".join(sorted(out))
+
+
+_JSONLD_HASHES = _jsonld_hashes()
+
 CSP = (
    "default-src 'self'; "
-   "script-src 'self'; "
+   "script-src 'self'" + ((" " + _JSONLD_HASHES) if _JSONLD_HASHES else "") + "; "
    "style-src 'self' 'unsafe-inline'; "
    "font-src 'self'; "
     "img-src 'self' data:; "

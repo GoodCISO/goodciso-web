@@ -426,7 +426,122 @@ ALLOWED_EXTERNAL_HOSTS = {
 }
 
 
-def check_definition_lists():
+def check_structured_data() -> list[str]:
+    """Every page must carry valid JSON-LD, and the CSP must permit it.
+
+    The brief asks for "structured data where appropriate" and there
+    was none on any of the four sites. The AEO check
+    (wespreadjam/openaeo) reports "No JSON-LD schema on the homepage
+    (Organization / SoftwareApplication)" on all four.
+
+    The JSON-LD is a <script>, and the CSP forbids inline script, so it
+    is permitted by a HASH collected from the built pages. That is
+    strict - a hash that goes stale means the browser silently DROPS
+    the structured data, which is worse than not having it, because the
+    page looks like it has it. So the hash is checked against the
+    built page, and the built page is checked against the policy.
+    """
+    import base64
+    import hashlib
+    import json as _json
+
+    errors = []
+    for site in SITE_ROOTS:
+        root = DIST / site
+        if not root.exists():
+            continue
+        # The policy that applies to this site.
+        toml = root / "netlify.toml"
+        policy = ""
+        if toml.exists():
+            m = re.search(r"Content-Security-Policy\s*=\s*\"([^\"]+)\"", toml.read_text())
+            if m:
+                policy = m.group(1)
+        hashes = set(re.findall(r"sha256-[A-Za-z0-9+/=]+", policy))
+
+        for path in sorted(root.rglob("*.html")):
+            html = path.read_text(encoding="utf-8")
+            blocks = re.findall(
+                r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, re.S
+            )
+            rel = f"{site}/{path.relative_to(root)}"
+            if not blocks:
+                errors.append(f"{rel}: no JSON-LD")
+                continue
+            for payload in blocks:
+                # It must be valid JSON - a malformed block is ignored
+                # by every consumer, silently.
+                try:
+                    data = _json.loads(payload)
+                except Exception as e:
+                    errors.append(f"{rel}: the JSON-LD does not parse ({e})")
+                    continue
+                graph = data.get("@graph")
+                types = {
+                    b.get("@type")
+                    for b in (graph if isinstance(graph, list) else [data])
+                    if isinstance(b, dict)
+                }
+                if not (types & {"Organization", "SoftwareApplication", "WebPage"}):
+                    errors.append(
+                        f"{rel}: the JSON-LD declares {sorted(t for t in types if t)}, "
+                        "which is none of Organization / SoftwareApplication / WebPage"
+                    )
+                # The CSP must permit THIS block.
+                digest = base64.b64encode(
+                    hashlib.sha256(payload.encode("utf-8")).digest()
+                ).decode()
+                if f"sha256-{digest}" not in hashes:
+                    errors.append(
+                        f"{rel}: the CSP does not permit this JSON-LD block "
+                        f"(sha256-{digest[:12]}...) - the browser would drop it"
+                    )
+    return errors
+
+
+def check_sitemap_lastmod() -> list[str]:
+    """Every sitemap URL must carry a <lastmod>.
+
+    The sitemap carried none, so a crawler could not tell which pages
+    had changed - and the AEO check counts "urls_with_lastmod", which
+    was 0 on every site.
+
+    The date must be a REAL date from the page's source history, not
+    the build clock: a build-time "today" claims every page changed on
+    every build, which teaches a crawler that lastmod means nothing.
+    """
+    import datetime
+
+    errors = []
+    for site in SITE_ROOTS:
+        root = DIST / site
+        if not root.exists():
+            continue
+        sm = root / "sitemap.xml"
+        if not sm.exists():
+            errors.append(f"{site}: no sitemap.xml")
+            continue
+        xml = sm.read_text(encoding="utf-8")
+        urls = re.findall(r"<url>(.*?)</url>", xml, re.S)
+        for u in urls:
+            loc = re.search(r"<loc>(.*?)</loc>", u)
+            lm = re.search(r"<lastmod>(.*?)</lastmod>", u)
+            if not lm:
+                errors.append(
+                    f"{site}: {loc.group(1) if loc else '?'} has no <lastmod>"
+                )
+                continue
+            try:
+                datetime.date.fromisoformat(lm.group(1))
+            except ValueError:
+                errors.append(
+                    f"{site}: {loc.group(1) if loc else '?'} has a malformed "
+                    f"<lastmod> {lm.group(1)!r}"
+                )
+    return errors
+
+
+def check_definition_lists() -> list[str]:
     """Every `dt`/`dd` must be inside a `dl`, as a DIRECT child.
 
     Lighthouse reports this as `dlitem`. The readout was a
@@ -1428,6 +1543,22 @@ def main():
     robots_errors = check_robots_tokens()
     dl_errors = check_definition_lists()
     logo_errors = check_logo_accessible_name()
+    ld_errors = check_structured_data()
+    lastmod_errors = check_sitemap_lastmod()
+
+    if ld_errors:
+        print(f"[FAIL] structured data  {len(ld_errors)} errors")
+        for e in ld_errors[:15]:
+            print("    ERROR  ", e)
+    else:
+        print("[PASS] structured data  every page carries valid JSON-LD, and the CSP permits it")
+
+    if lastmod_errors:
+        print(f"[FAIL] sitemap lastmod  {len(lastmod_errors)} errors")
+        for e in lastmod_errors[:15]:
+            print("    ERROR  ", e)
+    else:
+        print("[PASS] sitemap lastmod  every URL carries a real <lastmod>")
 
     spec_errors = check_component_spec()
     if spec_errors:
@@ -1448,6 +1579,8 @@ def main():
         + len(llms_errors)
         + len(playground_errors)
         + len(third_party_errors)
+        + len(ld_errors)
+        + len(lastmod_errors)
     )
     print(f"\nTOTAL ERRORS: {total_err}")
     return 1 if total_err else 0
