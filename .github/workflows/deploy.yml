@@ -9,6 +9,10 @@ name: Deploy sites
 on:
   push:
     branches: [main]
+  # A pull request is VERIFIED before it is merged. The build job runs
+  # and gates; the deploy job does not, because a PR must not publish.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -128,6 +132,14 @@ jobs:
         # a WARNING, which cannot fail a build at all.
         run: python3.12 test_lighthouse_guards.py
 
+      - name: Prove the structured-data and lastmod guards can fail
+        # A guard that cannot fail is not a guard. This breaks each
+        # condition the two new guards cover, in turn, and requires
+        # them to fail - including the one that matters most: a CSP
+        # hash that has gone stale, which the browser would honour by
+        # silently DROPPING the structured data.
+        run: python3.12 test_structured_data_guards.py
+
       - name: Prove the checks can fail
         # A check that cannot fail is not a check. The brand guard in
         # qa.py is what stops AWARE's mark being served on goodciso.org
@@ -189,10 +201,13 @@ jobs:
           echo "Sites to deploy:${changed:- none}"
 
   deploy:
+    # A pull request is VERIFIED, not PUBLISHED. The build job gates it;
+    # the deploy job publishes, and it publishes only from main - the
+    # plan output says which sites changed, and the event says whether
+    # this is a merge at all.
+    if: github.event_name != 'pull_request' && needs.build.outputs.deploy != ''
     needs: build
     runs-on: ubuntu-latest
-    # Nothing to deploy if no site's content changed.
-    if: ${{ needs.build.outputs.deploy != '' }}
     steps:
       - uses: actions/checkout@v4
 

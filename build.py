@@ -67,6 +67,14 @@ class Page:
     nav_label: str = ""
     extra_head: str = ""
     body_class: str = ""
+    # The date the page last changed, as YYYY-MM-DD. It goes into the
+    # sitemap as <lastmod>, so a crawler can tell which pages moved.
+    #
+    # It is set from the git history of the page's source, NOT from the
+    # build clock: a build-time "today" would claim every page changed
+    # on every build, which is the same class of lie as a roadmap item
+    # presented as a shipped capability.
+    lastmod: str = ""
 
 
 @dataclass
@@ -319,6 +327,109 @@ body { font-feature-settings: "tnum"; }
 # --------------------------------------------------------------------------
 # layout
 # --------------------------------------------------------------------------
+def json_ld_for(site: Site, page: Page) -> str:
+    """The structured data for a page.
+
+    Two schemas, because there are two kinds of thing in the estate:
+
+      Organization       - the company. On the corporate site it is the
+                           whole story; on the AWARE sites it is the
+                           maker, referenced by the SoftwareApplication.
+      SoftwareApplication - the product. AWARE is software with a
+                           version, a licence and an operating system,
+                           which is exactly what that schema is for.
+
+    The facts are the ones we can stand behind: the legal name from the
+    register of companies, the product version from package.json, the
+    licence the product actually ships under. A schema is a claim, and
+    a claim in a schema is read by machines with no way to check it -
+    so nothing goes in that we cannot evidence.
+
+    The corporate site ALSO describes AWARE, because the corporate site
+    is where a reader learns the product exists. The AWARE sites
+    describe the company, because the company is what a reader is
+    trusting when they read the product's claims.
+    """
+    corp = {
+        "@type": "Organization",
+        "@id": "https://goodciso.org/#organization",
+        "name": "Good CISO Limited",
+        "alternateName": "GoodCISO",
+        "url": "https://goodciso.org/",
+        "logo": "https://goodciso.org/assets/goodciso-shield.png",
+        "description": (
+            "An enterprise cybersecurity and AI governance company: "
+            "cybersecurity leadership, security engineering and AI "
+            "governance for organisations in increasingly autonomous "
+            "digital environments."
+        ),
+        "knowsAbout": [
+            "AI security and governance",
+            "CISO advisory",
+            "Enterprise security architecture",
+            "Regulatory readiness",
+        ],
+    }
+
+    aware = {
+        "@type": "SoftwareApplication",
+        "@id": "https://aware.goodciso.org/#software",
+        "name": "AWARE",
+        "alternateName": "AWARE - by GoodCISO",
+        "url": "https://aware.goodciso.org/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "Node.js",
+        "description": (
+            "A security control plane for autonomous AI agents: agent "
+            "identity, delegated authority, policy enforcement and "
+            "accountable execution."
+        ),
+        "license": "https://github.com/GoodCISO/aware/blob/main/LICENSE",
+        "codeRepository": "https://github.com/GoodCISO/aware",
+        "publisher": {"@id": "https://goodciso.org/#organization"},
+    }
+
+    blocks = []
+    if site.key == "corporate":
+        # The corporate site is the company, and it introduces AWARE.
+        blocks.append(corp)
+        blocks.append(dict(aware, **{"@id": "https://goodciso.org/#aware"}))
+    else:
+        # The AWARE sites are the product, made by the company.
+        blocks.append(dict(aware, publisher={"@id": "https://goodciso.org/#organization"}))
+        blocks.append(corp)
+
+    # The page itself, as a WebPage in a WebSite.
+    blocks.append({
+        "@type": "WebPage",
+        "@id": f"{page.canonical}#webpage",
+        "url": page.canonical,
+        "name": f"{page.title} | {site.title_suffix}",
+        "description": page.description,
+        "isPartOf": {"@id": f"{site.domain}/#website"},
+        "about": {"@id": "https://goodciso.org/#organization"}
+        if site.key == "corporate"
+        else {"@id": "https://aware.goodciso.org/#software"},
+    })
+
+    graph = {"@context": "https://schema.org", "@graph": blocks}
+    payload = json.dumps(graph, ensure_ascii=False, separators=(",", ":"))
+    # The CSP forbids inline script, and a JSON-LD block IS a script
+    # element. A hash is the standard way to permit exactly this one
+    # script and nothing else - it does not re-admit inline execution
+    # generally, and it does not need 'unsafe-inline'.
+    return (
+        f'<script type="application/ld+json" '
+        f'sha256="{_sha256_b64(payload)}">{payload}</script>'
+    )
+
+
+def _sha256_b64(s: str) -> str:
+    import base64
+    import hashlib
+    return base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode()
+
+
 def render_page(site: Site, page: Page, nav_current: str = "") -> str:
     nav_items = []
     for n in site.nav:
@@ -338,6 +449,10 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
         # h4 SKIPPED a level - which axe reports as `heading-order` and
         # Lighthouse as an accessibility failure on all four sites.
         footer_cols.append(f"<div><h3>{esc(head)}</h3><ul>{items}</ul></div>")
+
+    # The structured data. It is a script element, so it needs a CSP
+    # hash - see json_ld_for.
+    json_ld = json_ld_for(site, page)
 
     # The footer is a top-level REGION of the page, so it needs a region
     # heading of its own. Without one, a page whose only other heading
@@ -454,6 +569,7 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
 <meta name="theme-color" content="{theme_color}">
 {icon_links}
 {md_link}
+{json_ld}
 <!-- Inter, self-hosted. It was a render-blocking third-party request,
      which disclosed the visitor's IP, user agent and referrer to Google
      on every page load. The variable file serves every weight from one

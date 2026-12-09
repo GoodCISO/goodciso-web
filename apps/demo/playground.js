@@ -290,7 +290,7 @@
           '<dt>Agent</dt><dd>' + esc(scenario.agent.id) + '</dd>' +
           '<dt>Constraint level</dt><dd>' + esc(scenario.agent.tier) + '</dd>' +
           '<dt>State</dt><dd>' + esc(scenario.agent.state) + '</dd>' +
-        '</div>' +
+        '</dl>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Requested action</h3>' +
         '<dl class="gc-readout">' +
@@ -298,7 +298,7 @@
           '<dt>Risk level</dt><dd>' + esc(scenario.call.risk) + '</dd>' +
           '<dt>Data tier</dt><dd>' + esc(scenario.call.dataTier) + '</dd>' +
           '<dt>Authority</dt><dd>' + esc(scenario.authority) + '</dd>' +
-        '</div>' +
+        '</dl>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Policy evaluation</h3>' +
         '<dl class="gc-readout">' + ev2 + '</dl>' +
@@ -307,18 +307,11 @@
         '<dl class="gc-readout">' +
           '<dt>Decision</dt><dd><span class="gc-status ' + statusClass(scenario.decision) + '">' + esc(scenario.decision) + '</span></dd>' +
           '<dt>Reason</dt><dd>' + esc(scenario.reason) + '</dd>' +
-        '</div>' +
+        '</dl>' +
 
         '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Evidence recorded</h3>' +
-        '<dl class="gc-readout">' + ev + '</dl>' +
-
-        '<h3 style="margin-top:var(--gc-space-6);font-size:var(--gc-text-base);text-transform:uppercase;letter-spacing:var(--gc-tracking-wide);color:var(--gc-text-subtle)">Execution</h3>' +
-        '<p class="gc-muted">' + esc(scenario.execution) + '</p>' +
-
-        '<div class="gc-callout gc-callout-warn" style="margin-top:var(--gc-space-5);margin-bottom:0">' +
-          '<strong>What this scenario shows</strong>' + esc(scenario.note) +
-        '</div>' +
-      '</div>';
+        '<dl class="gc-readout">' +
+      '</dl>';
   }
 
   function init() {
