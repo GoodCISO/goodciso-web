@@ -489,18 +489,24 @@ git push origin main
 
 6. **`llms-full.txt` was never published.** A previous draft of this note listed it as a lost file — it never existed on the live site and the old build never emitted it. `llms.txt` and `agent-instructions.txt` were preserved correctly.
 
-7. **The AWARE repository is a separate deployment, and this site governs its claims.** `github.com/GoodCISO/aware` is the deployment repo; `localhost:4001/alvin/aware` is a **dev mirror** whose `main` shares a SHA with it, so a PR opened on the Gitea lands nowhere. The two are coupled through `docs/capability-register.md` in **this** repository: it governs what AWARE may be advertised as, so a change to AWARE's implementation is a change to this site's public copy, and the reverse.
+7. **The AWARE repository is a separate deployment, and this site governs its claims.** `github.com/GoodCISO/aware` is the deployment repo; `localhost:4001/alvin/aware` is a **dev mirror** on Gitea, and its `main` does **not** share a SHA with the deployment repo's — measured 2026-12-08, the mirror's `main` is `163f7546` (up to PR #29) and `github/main` is `1da8a4d5` (up to PR #62). A PR opened on the Gitea mirror therefore lands nowhere. Check states against **`github`**, which is the deployment repo. The two are coupled through `docs/capability-register.md` in **this** repository: it governs what AWARE may be advertised as, so a change to AWARE's implementation is a change to this site's public copy, and the reverse.
 
-   Open PRs on `GoodCISO/aware` as of 2026-12-03:
+   **Do not read PR states from this document.** The list of open PRs on `GoodCISO/aware` changes daily, and a table of states in a handover goes stale on exactly the schedule the states change. Ask the repository:
 
-   | PR | What it is | State |
+   ```bash
+   gh pr list -R GoodCISO/aware --state all --limit 60 \
+     --json number,state,mergedAt,title
+   ```
+
+   What the PRs this note previously listed as open have since become, for the record — all three merged on 2026-12-04 and 2026-12-06:
+
+   | PR | What it was | Landed |
    |---|---|---|
-   | #38 | The effect verification — ADR-084 | **Merged** (`669434a9`) |
-   | #39 | Three pre-push hook defects that blocked every new-branch push | Open |
-   | #40 | Wildcard CORS on `src/server.js` — was stranded on the Gitea mirror | Open |
-   | #41 | The effect verification's warnings — 4 majors from the review of #38 | Open |
+   | #39 | The three pre-push hook defects that blocked every new-branch push — the hook every other PR passes through | 2026-12-06 |
+   | #40 | The wildcard CORS on `src/server.js`, which was stranded on the Gitea mirror | 2026-12-06 |
+   | #41 | The effect verification's warnings — 4 majors from the review of #38 | 2026-12-04 |
 
-   **PR #39 should land first.** It is the same hook every other PR has to pass through, and three separate defects in it had been pushing agents toward `--no-verify` for checks they never got to run.
+   #39 landed, so the hook now scans the pushed tree once and resolves the empty tree as a revision; the push path no longer pushes agents toward `--no-verify`. Later work reopened the pre-push hook area: as of 2026-12-08, PR #55 (a test that pins #39's three fixes), #57 (a ref deletion is not a diff range, so `git push --delete` is not refused) and #58 (a file whose name git quotes was never scanned) are open. Their state is current only in `gh pr list` above.
 
 8. **The effect verification is wired, and the deployed stack serves its route — but it is not exercised in production traffic, and it observes the call, not the target.** `src/policies/tool-observation-proxy.js` is **not** unreachable: `src/policies/tool-observation-runtime.js` (`ToolObservationRuntime`) constructs it once per process, and the ACS tool-call intervention points (`POST /api/acs/evaluate` with `pre_tool_call` / `post_tool_call`, `src/api/routes/acs.js`) route through it, so a `tool_dispatch` record is written to the chain at runtime. Measured on the running stack (gateway `18080` -> coordinator `18081`): the route answers **200** through the gateway with `observed: true` and a `dispatch_decision_id` that **matches a `tool_dispatch` record in the chain**, and **401** without the bearer token on both hops (ADR-094). Three things that measurement does **not** say, and that a reader must not infer: the route is **not asserted to carry production traffic**; the observation is **advisory** — it records and annotates, and never changes the ACS engine's verdict; and the BEFORE/AFTER effect comparison still needs a caller-supplied `observeState`, which **no caller in `src/` supplies**, so it reports `NOT_APPLICABLE` on every path today. The capability observes the **call**, not the **target's** state.
 
