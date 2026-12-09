@@ -292,6 +292,20 @@ jobs:
         # robots, sitemaps and that every sitemap URL resolves.
         run: python3.12 verify_production.py
 
+      - name: Verify the AI crawlers can reach the sites
+        # We publish an llms.txt on every site and declare every
+        # AI-crawler token in robots.txt. Neither proves a crawler can
+        # REACH the site - a CDN can block one while robots.txt says
+        # nothing about it.
+        #
+        # This is the lift from wespreadjam/openaeo, whose site_check.py
+        # does the same thing. It fetches every site with each crawler's
+        # REAL user agent and checks the answer.
+        #
+        # It runs HERE, in the deploy job, because it is the only check
+        # that measures production rather than the build.
+        run: python3.12 check_ai_crawlers.py --live
+
       - name: Verify the analytics collector is mounted
         # A GET on the function must answer 405, which proves it is
         # mounted. A 404 proves it is not, and a 404 is exactly what the
