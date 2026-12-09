@@ -233,6 +233,25 @@ def main() -> int:
         "a CSP with more than two hashes is caught", "structured data", too_many_hashes,
     )
 
+    def unquote_the_hashes(targets, tomls):
+        # Chrome's source-list parser treats certain characters as
+        # DELIMITERS between sources. A base64 hash can contain '+' and
+        # '/', and an unquoted '+' ends the source - so Chrome rejects
+        # the whole list and IGNORES every hash in it. The structured
+        # data is then dropped on every page, while the page looks
+        # exactly like it has it.
+        #
+        # This is the defect that shipped twice: once with 57 hashes
+        # (over the limit) and once unquoted.
+        for t in tomls:
+            body = t.read_text(encoding="utf-8")
+            body = body.replace("'sha256-", "sha256-")
+            t.write_text(body, encoding="utf-8")
+
+    expect_fail(
+        "an UNQUOTED hash is caught", "structured data", unquote_the_hashes,
+    )
+
     # ------------------------------------------------------------------
     # The clean build must still pass
     # ------------------------------------------------------------------

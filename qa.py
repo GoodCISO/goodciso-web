@@ -457,7 +457,31 @@ def check_structured_data() -> list[str]:
             m = re.search(r"Content-Security-Policy\s*=\s*\"([^\"]+)\"", toml.read_text())
             if m:
                 policy = m.group(1)
-        hashes = set(re.findall(r"sha256-[A-Za-z0-9+/=]+", policy))
+        # The hashes must be QUOTED.
+        #
+        # Chrome's source-list parser treats certain characters as
+        # DELIMITERS between sources. A base64 hash can contain '+' and
+        # '/', and an unquoted '+' ends the source - so Chrome rejects
+        # the whole list with "the source list contains an invalid
+        # source", and IGNORES every hash in it.
+        #
+        # I measured it, with a local server and a real browser:
+        #
+        #     UNQUOTED, padded     REJECTED
+        #     UNQUOTED, unpadded   REJECTED
+        #     QUOTED, padded       accepted
+        #
+        # The consequence is the bad kind: the structured data is
+        # dropped on every page, and the page looks exactly like it has
+        # it. So the check is on the QUOTED form, not on the hash.
+        unquoted = re.findall(r"(?<!')sha256-[A-Za-z0-9+/=]+", policy)
+        if unquoted:
+            errors.append(
+                f"{site}: the CSP carries {len(unquoted)} UNQUOTED hash(es) - "
+                "Chrome rejects the whole source list when a hash contains "
+                "'+' or '/' unquoted, and then ignores every hash in it"
+            )
+        hashes = set(re.findall(r"'sha256-([A-Za-z0-9+/=]+)'", policy))
         # Chrome accepts AT MOST TWO hash sources in one CSP directive.
         # I measured it: 2 is accepted, 3 is rejected with "the source
         # list contains an invalid source" - and every hash in an
@@ -506,7 +530,7 @@ def check_structured_data() -> list[str]:
                 digest = base64.b64encode(
                     hashlib.sha256(payload.encode("utf-8")).digest()
                 ).decode()
-                if f"sha256-{digest}" not in hashes:
+                if digest not in hashes:
                     errors.append(
                         f"{rel}: the CSP does not permit this JSON-LD block "
                         f"(sha256-{digest[:12]}...) - the browser would drop it"

@@ -170,7 +170,25 @@ def _jsonld_hashes(site: str) -> str:
             "most two per directive. The JSON-LD must be identical on "
             "every page of a site - see json_ld_for in build.py."
         )
-    return " ".join(sorted(out))
+    # QUOTED, and this is not a style choice.
+    #
+    # Chrome's source-list parser treats certain characters as
+    # DELIMITERS between sources. A base64 hash can contain '+' and
+    # '/', and an unquoted '+' ends the source - so Chrome reads the
+    # source as the part before the '+', plus a separate source "=",
+    # and rejects the whole list with "the source list contains an
+    # invalid source".
+    #
+    # I measured it, with a local server and a real browser:
+    #
+    #     UNQUOTED, padded     REJECTED
+    #     UNQUOTED, unpadded   REJECTED
+    #     QUOTED, padded       accepted
+    #
+    # The consequence of getting it wrong is the bad kind: the whole
+    # source list is IGNORED, so the structured data is dropped on
+    # every page, and the page looks exactly like it has it.
+    return " ".join("'%s'" % h for h in sorted(out))
 
 
 def _csp_for(site: str) -> str:
