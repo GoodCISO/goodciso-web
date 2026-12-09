@@ -451,13 +451,56 @@ def json_ld_for(site: Site) -> str:
     )
 
 
+def sri_for(path: Path) -> str:
+    """The Subresource Integrity attribute for a built asset.
+
+    sha384 of the FILE BYTES, base64. The browser refuses the resource
+    if the bytes it receives do not match, so a replaced asset is
+    refused rather than executed.
+
+    The hash is over the file as written, so it is computed AFTER the
+    assets are copied - it cannot be a constant in the source, because
+    the source is not what the browser receives.
+
+    An empty string is returned for a file that does not exist, and the
+    attribute is then omitted: an integrity attribute that does not
+    match would BLOCK the asset, which is worse than not having one.
+    """
+    import base64
+    import hashlib
+
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return ""
+    return "sha384-" + base64.b64encode(hashlib.sha384(data).digest()).decode()
+
+
 def _sha256_b64(s: str) -> str:
     import base64
     import hashlib
     return base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode()
 
 
-def render_page(site: Site, page: Page, nav_current: str = "") -> str:
+def render_page(site: Site, page: Page, nav_current: str = "", sri: dict | None = None) -> str:
+    """Render one page.
+
+    `sri` carries the Subresource Integrity attributes for this site's
+    assets. They are per-SITE, because the assets are the same for
+    every page of a site, and they are computed from the BUILT files -
+    so they are passed in rather than computed here, where the assets
+    may not exist yet.
+    """
+    sri = sri or {}
+
+    # The demo site loads a second script. Its integrity comes from the
+    # same map, so the attribute is set the same way.
+    extra_scripts = ""
+    for key, src in (sri.get("_extra", []) or []):
+        extra_scripts += (
+            f'<script src="{esc(src)}" defer integrity="{sri.get(key, "")}" '
+            f'crossorigin="anonymous"></script>\n'
+        )
     nav_items = []
     for n in site.nav:
         cur = ' aria-current="page"' if n.label == nav_current else ""
@@ -601,11 +644,12 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
      which disclosed the visitor's IP, user agent and referrer to Google
      on every page load. The variable file serves every weight from one
      request. -->
-<link rel="preload" href="/assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/tokens.css">
-<link rel="stylesheet" href="/assets/base.css">
-<link rel="stylesheet" href="/assets/brand.css">
+<link rel="preload" href="/assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin integrity="{sri.get('font', '')}">
+<link rel="stylesheet" href="/assets/tokens.css" integrity="{sri.get('tokens', '')}" crossorigin="anonymous">
+<link rel="stylesheet" href="/assets/base.css" integrity="{sri.get('base', '')}" crossorigin="anonymous">
+<link rel="stylesheet" href="/assets/brand.css" integrity="{sri.get('brand', '')}" crossorigin="anonymous">
 {page.extra_head}
+{extra_scripts}
 </head>
 <body class="{page.body_class}">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -645,7 +689,7 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
     </div>
   </div>
 </footer>
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js" defer integrity="{sri.get('site_js', '')}" crossorigin="anonymous"></script>
 </body>
 </html>
 """

@@ -580,6 +580,73 @@ def check_sitemap_lastmod() -> list[str]:
     return errors
 
 
+def check_subresource_integrity() -> list[str]:
+    """Every self-hosted subresource must carry a real integrity hash.
+
+    The lift from GoogleChrome/modern-web-guidance
+    (security/secure-external-subresources.md): set `integrity`,
+    `crossorigin` and `referrerpolicy` together on every subresource.
+
+    We self-host every asset, so the cross-origin case does not arise -
+    but the principle applies MORE strongly to same-origin assets here,
+    because our assets are served from the same origin as the HTML,
+    under the same CSP. A replaced asset - by a compromised deploy, a
+    stale artefact, or a supply-chain change in a build step - would
+    otherwise execute.
+
+    An EMPTY integrity attribute is the dangerous case: the browser
+    REFUSES the asset. That is worse than having no attribute, so this
+    requires a real hash, not merely the presence of the attribute.
+    """
+    import base64
+    import hashlib
+
+    errors = []
+    for site in SITE_ROOTS:
+        root = DIST / site
+        if not root.exists():
+            continue
+        for path in sorted(root.rglob("*.html")):
+            html = path.read_text(encoding="utf-8")
+            rel = f"{site}/{path.relative_to(root)}"
+            for m in re.finditer(
+                r"<(?:script|link)\b[^>]*(?:src|href)=\"/assets/[^\"]*\"[^>]*>", html
+            ):
+                tag = m.group(0)
+                src = re.search(r'(?:src|href)="([^"]+)"', tag)
+                src = src.group(1) if src else "?"
+                integrity = re.search(r'integrity="([^"]*)"', tag)
+                if not integrity:
+                    errors.append(f"{rel}: {src} has no integrity attribute")
+                    continue
+                value = integrity.group(1)
+                if not value:
+                    errors.append(
+                        f"{rel}: {src} has an EMPTY integrity attribute - the "
+                        "browser would REFUSE the asset"
+                    )
+                    continue
+                # The hash must MATCH the file. A stale hash is as bad
+                # as no hash: the browser refuses the asset.
+                if not value.startswith("sha384-"):
+                    errors.append(f"{rel}: {src} uses {value[:10]}..., not sha384-")
+                    continue
+                digest = value[len("sha384-"):]
+                asset = root / src.lstrip("/")
+                if not asset.exists():
+                    errors.append(f"{rel}: {src} does not exist in the build")
+                    continue
+                want = base64.b64encode(
+                    hashlib.sha384(asset.read_bytes()).digest()
+                ).decode()
+                if digest != want:
+                    errors.append(
+                        f"{rel}: {src} has a STALE integrity hash - the browser "
+                        "would refuse the asset"
+                    )
+    return errors
+
+
 def check_definition_lists() -> list[str]:
     """Every `dt`/`dd` must be inside a `dl`, as a DIRECT child.
 
@@ -1584,6 +1651,7 @@ def main():
     logo_errors = check_logo_accessible_name()
     ld_errors = check_structured_data()
     lastmod_errors = check_sitemap_lastmod()
+    sri_errors = check_subresource_integrity()
 
     if ld_errors:
         print(f"[FAIL] structured data  {len(ld_errors)} errors")
@@ -1591,6 +1659,13 @@ def main():
             print("    ERROR  ", e)
     else:
         print("[PASS] structured data  every page carries valid JSON-LD, and the CSP permits it")
+
+    if sri_errors:
+        print(f"[FAIL] subresource integrity  {len(sri_errors)} errors")
+        for e in sri_errors[:15]:
+            print("    ERROR  ", e)
+    else:
+        print("[PASS] subresource integrity  every self-hosted subresource carries a current hash")
 
     if lastmod_errors:
         print(f"[FAIL] sitemap lastmod  {len(lastmod_errors)} errors")
@@ -1620,6 +1695,7 @@ def main():
         + len(third_party_errors)
         + len(ld_errors)
         + len(lastmod_errors)
+        + len(sri_errors)
     )
     print(f"\nTOTAL ERRORS: {total_err}")
     return 1 if total_err else 0

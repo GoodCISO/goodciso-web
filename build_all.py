@@ -128,9 +128,54 @@ def write_site(site: Site, pages: list[Page], extra_assets: dict[str, str] | Non
         if src.exists():
             shutil.copy(src, out / "assets" / asset)
 
+    # The scripts are written HERE, before the integrity attributes are
+    # computed, because the hash must be over the bytes the browser
+    # receives. They used to be written after the page loop, which meant
+    # the hash for site.js was computed over a file that did not exist
+    # yet - and an empty integrity attribute would BLOCK the asset.
+
+
+    # The scripts are written HERE, before the integrity attributes are
+    # computed, because the hash must be over the bytes the browser
+    # receives.
+    (assets / "site.js").write_text(SITE_JS, encoding="utf-8")
+    for name, content in (extra_assets or {}).items():
+        # The key already carries its directory ("assets/playground.js"),
+        # so it is written RELATIVE TO THE SITE ROOT, not to the assets
+        # directory. Joining it onto the assets dir produced
+        # "assets/assets/playground.js".
+        dest = out / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(content, encoding="utf-8")
+
+    # The Subresource Integrity attributes, computed from the files as
+    # they were WRITTEN. The hash must be over the bytes the browser
+    # receives, so it cannot be a constant in the source.
+    #
+    # The lift from GoogleChrome/modern-web-guidance
+    # (security/secure-external-subresources.md): set integrity,
+    # crossorigin and referrerpolicy together on every subresource.
+    # We self-host everything, so the cross-origin case does not arise
+    # - but the principle applies MORE strongly to same-origin assets
+    # here, because a replaced asset would otherwise execute.
+    assets_dir = out / "assets"
+    sri = {
+        "tokens": B.sri_for(assets_dir / "tokens.css"),
+        "base": B.sri_for(assets_dir / "base.css"),
+        "brand": B.sri_for(assets_dir / "brand.css"),
+        "site_js": B.sri_for(assets_dir / "site.js"),
+        "font": B.sri_for(assets_dir / "fonts" / "inter-variable.woff2"),
+    }
+    # The demo's second script.
+    _extra = []
+    if site.key == "demo" and (assets_dir / "playground.js").exists():
+        sri["playground_js"] = B.sri_for(assets_dir / "playground.js")
+        _extra.append(("playground_js", "/assets/playground.js"))
+    sri["_extra"] = _extra
+
     written = []
     for page in pages:
-        html = B.render_page(site, page, nav_current=page.nav_label)
+        html = B.render_page(site, page, nav_current=page.nav_label, sri=sri)
         path = out / (page.slug if page.slug != "index" else "index.html")
         if page.slug == "index":
             path = out / "index.html"
@@ -160,15 +205,15 @@ def write_site(site: Site, pages: list[Page], extra_assets: dict[str, str] | Non
             md_path.parent.mkdir(parents=True, exist_ok=True)
             md_path.write_text(md, encoding="utf-8")
 
-    # site.js
-    (assets / "site.js").write_text(SITE_JS, encoding="utf-8")
+    # site.js is written ABOVE, before the integrity attributes are
+    # computed - the hash must be over the bytes the browser receives.
 
     for name, content in (extra_assets or {}).items():
         p = out / name
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(content, encoding="utf-8")
 
-    return written
+    return written, sri
 
 
 SITE_JS = r"""
@@ -568,7 +613,7 @@ def main():
             continue
         pages = page_sets[site.key]
         extra = {"assets/playground.js": (ROOT / "apps/demo/playground.js").read_text(encoding="utf-8")} if site.key == "demo" else {}
-        written = write_site(site, pages, extra)
+        written, sri = write_site(site, pages, extra)
         sitemap_xml(site.domain, pages, site.out_dir)
         robots_txt(site.domain, site.out_dir)
         # 404
@@ -585,6 +630,7 @@ def main():
                     "<a class='gc-btn gc-btn-secondary' href='/sitemap.xml'>Sitemap</a></div></div></section>",
                     canonical=site.domain + "/404",
                 ),
+                sri=sri,
             ),
             encoding="utf-8",
         )

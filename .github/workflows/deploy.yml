@@ -156,7 +156,7 @@ jobs:
           npm install --no-save chrome-devtools-mcp@1.15.0
           bash scripts/lighthouse_gate.sh
 
-      - name: Prove the structured-data and lastmod guards can fail
+      - name: Prove the structured-data, lastmod and integrity guards can fail
         # A guard that cannot fail is not a guard. This breaks each
         # condition the two new guards cover, in turn, and requires
         # them to fail - including the one that matters most: a CSP

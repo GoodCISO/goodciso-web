@@ -253,6 +253,53 @@ def main() -> int:
     )
 
     # ------------------------------------------------------------------
+    # The subresource-integrity guard
+    # ------------------------------------------------------------------
+
+    def strip_the_integrity(targets, tomls):
+        # A subresource with no integrity attribute would execute if it
+        # were replaced. The lift from
+        # GoogleChrome/modern-web-guidance says set integrity,
+        # crossorigin and referrerpolicy together on every subresource.
+        for p in targets:
+            body = p.read_text(encoding="utf-8")
+            body = re.sub(r'\s+integrity="[^"]*"', "", body)
+            p.write_text(body, encoding="utf-8")
+
+    expect_fail(
+        "a subresource with no integrity is caught", "subresource integrity", strip_the_integrity,
+    )
+
+    def empty_the_integrity(targets, tomls):
+        # An EMPTY integrity attribute is worse than none: the browser
+        # REFUSES the asset, so the page loses its stylesheet.
+        for p in targets:
+            body = p.read_text(encoding="utf-8")
+            body = re.sub(r'integrity="[^"]*"', 'integrity=""', body)
+            p.write_text(body, encoding="utf-8")
+
+    expect_fail(
+        "an EMPTY integrity attribute is caught", "subresource integrity", empty_the_integrity,
+    )
+
+    def stale_the_integrity(targets, tomls):
+        # A STALE hash is as bad as no hash: the browser refuses the
+        # asset. This is the case that happens for real - a deploy that
+        # changes an asset without re-rendering the pages that use it.
+        for p in targets:
+            body = p.read_text(encoding="utf-8")
+            body = re.sub(
+                r'integrity="sha384-[^"]*"',
+                'integrity="sha384-AAAA" + "A" * 40 + "="',
+                body,
+            )
+            p.write_text(body, encoding="utf-8")
+
+    expect_fail(
+        "a STALE integrity hash is caught", "subresource integrity", stale_the_integrity,
+    )
+
+    # ------------------------------------------------------------------
     # The clean build must still pass
     # ------------------------------------------------------------------
     checks += 1
