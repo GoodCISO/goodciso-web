@@ -1291,6 +1291,11 @@ DEMO = [
   </div>
 </section>
 """,
-        extra_head='<script src="/assets/playground.js" defer></script>',
+        # The playground script is added by the builder, with its integrity
+    # attribute. It used to be declared here as well, so it was loaded
+    # TWICE - once with the attribute and once without, and the copy
+    # without it is the one that matters, because an asset with no
+    # integrity is exactly what the SRI guard exists to prevent.
+    extra_head='',
     ),
 ]
