@@ -458,6 +458,21 @@ def check_structured_data() -> list[str]:
             if m:
                 policy = m.group(1)
         hashes = set(re.findall(r"sha256-[A-Za-z0-9+/=]+", policy))
+        # Chrome accepts AT MOST TWO hash sources in one CSP directive.
+        # I measured it: 2 is accepted, 3 is rejected with "the source
+        # list contains an invalid source" - and every hash in an
+        # over-long list is ignored, so the structured data is silently
+        # dropped on every page while the page looks like it has it.
+        #
+        # The JSON-LD therefore describes the SITE, not the page, so its
+        # payload is identical on every page of a site and one hash
+        # covers them all.
+        if len(hashes) > 2:
+            errors.append(
+                f"{site}: the CSP carries {len(hashes)} hashes and Chrome "
+                "accepts at most two per directive - every one of them "
+                "would be ignored"
+            )
 
         for path in sorted(root.rglob("*.html")):
             html = path.read_text(encoding="utf-8")

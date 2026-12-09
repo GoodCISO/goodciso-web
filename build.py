@@ -327,8 +327,31 @@ body { font-feature-settings: "tnum"; }
 # --------------------------------------------------------------------------
 # layout
 # --------------------------------------------------------------------------
-def json_ld_for(site: Site, page: Page) -> str:
-    """The structured data for a page.
+def json_ld_for(site: Site) -> str:
+    """The structured data for a SITE.
+
+    It describes the SITE, not the page, and that is deliberate: it is
+    what makes ONE hash enough.
+
+    The JSON-LD was per-page - a WebPage node carrying the page's
+    title, description and URL - so every page had a different payload,
+    so every page needed a different hash, so the CSP needed 57 hashes.
+    Chrome accepts AT MOST TWO hash sources in one directive. I measured
+    it: 2 is accepted, 3 is rejected with "the source list contains an
+    invalid source". So the design was impossible, and the header we
+    shipped was 3,174 characters long with every hash ignored - which
+    meant the structured data was being silently dropped on every page
+    while the page looked like it had it.
+
+    Nothing is lost by describing the site instead. The per-page facts
+    - title, description, canonical URL, Open Graph - are already in
+    the page's meta tags, which is where a per-page fact belongs. The
+    schema graph answers a different question: what IS this thing, and
+    who makes it.
+
+    So the payload is identical on every page of a site, and the CSP
+    needs exactly one hash.
+
 
     Two schemas, because there are two kinds of thing in the estate:
 
@@ -399,18 +422,22 @@ def json_ld_for(site: Site, page: Page) -> str:
         blocks.append(dict(aware, publisher={"@id": "https://goodciso.org/#organization"}))
         blocks.append(corp)
 
-    # The page itself, as a WebPage in a WebSite.
+    # The site itself.
     blocks.append({
-        "@type": "WebPage",
-        "@id": f"{page.canonical}#webpage",
-        "url": page.canonical,
-        "name": f"{page.title} | {site.title_suffix}",
-        "description": page.description,
-        "isPartOf": {"@id": f"{site.domain}/#website"},
-        "about": {"@id": "https://goodciso.org/#organization"}
-        if site.key == "corporate"
-        else {"@id": "https://aware.goodciso.org/#software"},
+        "@type": "WebSite",
+        "@id": f"{site.domain}/#website",
+        "url": site.domain,
+        "name": site.title_suffix,
+        "publisher": {"@id": "https://goodciso.org/#organization"},
     })
+
+    # NO per-page node. The payload describes the SITE, so it is
+    # identical on every page of a site - which is what makes ONE CSP
+    # hash enough. Chrome accepts at most two hash sources in one
+    # directive; a per-page payload would need one hash per page.
+    #
+    # The per-page facts are in the page's meta tags, which is where a
+    # per-page fact belongs.
 
     graph = {"@context": "https://schema.org", "@graph": blocks}
     payload = json.dumps(graph, ensure_ascii=False, separators=(",", ":"))
@@ -452,7 +479,7 @@ def render_page(site: Site, page: Page, nav_current: str = "") -> str:
 
     # The structured data. It is a script element, so it needs a CSP
     # hash - see json_ld_for.
-    json_ld = json_ld_for(site, page)
+    json_ld = json_ld_for(site)
 
     # The footer is a top-level REGION of the page, so it needs a region
     # heading of its own. Without one, a page whose only other heading
