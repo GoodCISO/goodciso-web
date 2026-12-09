@@ -132,6 +132,30 @@ jobs:
         # a WARNING, which cannot fail a build at all.
         run: python3.12 test_lighthouse_guards.py
 
+      - name: Audit the built sites in a real browser
+        # Our QA checks the BUILT HTML. Lighthouse checks the RENDERED
+        # page, in a real browser - and the difference is not academic.
+        #
+        # Two defects got through the HTML checks and were only visible
+        # in a browser: the CSP carried 57 hash sources (Chrome accepts
+        # at most two, and ignores every hash in an over-long list, so
+        # the structured data was dropped on every page while the page
+        # looked exactly like it had it), and the hash was unquoted (an
+        # unquoted '+' ends the source in Chrome's parser, so the whole
+        # source list was rejected).
+        #
+        # Neither is visible without asking a browser what it did.
+        #
+        # The gate is on the SPECIFIC audits, not on a score: a score
+        # drifts with machine load, and a flaky gate gets ignored.
+        #
+        # The sites are served LOCALLY, so Netlify's developer HUD is
+        # not injected. That HUD is blocked in production by the CSP,
+        # on purpose, and that is asserted separately.
+        run: |
+          npm install --no-save chrome-devtools-mcp@1.15.0
+          bash scripts/lighthouse_gate.sh
+
       - name: Prove the structured-data and lastmod guards can fail
         # A guard that cannot fail is not a guard. This breaks each
         # condition the two new guards cover, in turn, and requires

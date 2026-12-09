@@ -4,6 +4,14 @@ deploy/scratch_site_id
 __pycache__/
 *.pyc
 
+# The Lighthouse gate installs chrome-devtools-mcp here. It is not a
+# build input: CI installs it itself, and locally the gate's own
+# message says how.
+#
+# This was NOT ignored, so a symlink into node_modules was committed -
+# which points at /tmp and does not exist on a clean checkout.
+node_modules/
+
 # The brand asset generator's caches. The two Open Graph cards ARE
 # committed (see assets/brand/generated/), because the build needs them
 # and CI cannot run the generator — it installs no packages and has no
