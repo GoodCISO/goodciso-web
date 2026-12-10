@@ -341,7 +341,7 @@ reads it next. **[J]**
 - **Layout within a page.** The grid, the order of bands, whether a card
   grid is 2-up or 3-up (subject to the collapse ladder, which exists to
   stop a grid stranding a single card).
-- **Which component expresses a piece of content**, within the 65 classes
+- **Which component expresses a piece of content**, within the 66 classes
   in the shared layer.
 - **Prose that is not a claim.** The wording of a paragraph that asserts
   nothing about AWARE's implementation state.
