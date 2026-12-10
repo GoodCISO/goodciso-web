@@ -188,8 +188,20 @@ def main() -> int:
             failures.append("missing path")
 
         # --- 11. The class-count claim must be true. -------------------
+        #
+        # The mutation finds the CLAIM and puts a wrong number in it,
+        # rather than looking for a hardcoded value. The first version
+        # searched for "within the 65 classes" - which stopped working
+        # the moment the count legitimately became 66, and the test
+        # then reported the claim as not found. A test that breaks
+        # when the FACT changes for a legitimate reason is a test of
+        # the old fact, not of the check.
         n = K.class_count()
-        wrong = original_site.replace("within the 65 classes", "within the 60 classes")
+        m = re.search(r"(\d+)\s+classes", original_site)
+        if m:
+            wrong = original_site[: m.start(1)] + str(int(m.group(1)) + 7) + original_site[m.end(1):]
+        else:
+            wrong = original_site
         if wrong != original_site:
             caught = [
                 m.group(0)
