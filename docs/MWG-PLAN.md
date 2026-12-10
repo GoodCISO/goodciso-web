@@ -107,6 +107,65 @@ The guidance is 216 guides. Most of it does not apply, and applying it would be 
 
 ---
 
+
+---
+
+## The corpus, guide by guide
+
+The first pass lifted three defects and excluded roughly fifty guides. That
+left a gap: the rest of the 215-guide corpus was neither lifted nor
+recorded as excluded. **An exclusion that nobody recorded is a decision
+nobody made**, so this section records it.
+
+Measured against what this stack actually is - server-rendered static HTML,
+one small script, one enquiry form, no accounts, no framework:
+
+| Category | Guides | Verdict for this stack |
+|---|---|---|
+| `performance` | 29 | **Mostly not applicable** - they are about long tasks, INP, animation frames and heavy JavaScript. Our JavaScript is one small file. Stateful and I/O costs do not arise. The two that do apply are (a) image priority and (b) deferring non-critical rendering - both already covered by the loading attributes and by having no heavy client work |
+| `ui-behaviors` | 39 | **Not lifted, with a reason** - these are interaction patterns for interactive applications: drag, parallax, spatial navigation, view transitions. The brief asks for restrained, purposeful animation. None of these belongs on a marketing site |
+| `ui-components` | 25 | **Not lifted** - component patterns for a framework we do not use. Our equivalent is the component layer in `packages/ui`, which is asserted by `check_component_spec` |
+| `visual-design` | 22 | **Not lifted as rules** - typography, spacing and colour guidance. Our equivalent is the token system in `packages/design-tokens`, verified by `check_design_docs.py`, which measures every ratio a document quotes |
+| `forms` | 19 | **Not lifted beyond the errors guide** - we have one form with one field. The animated select and rich picker guides are excluded for the reason recorded above: replacing a native control with a custom widget is the exact pattern the accessibility guide warns against |
+| `security` | 17 | **Lifted what applies; the rest is a different product.** Passkeys, WebAuthn, client-side encryption and digital signatures are account-system features, and we have no accounts. `sanitize-untrusted-html` and `trusted-types` apply to a DOM that renders untrusted markup; ours renders none. `secure-external-subresources` is moot by construction - **there are zero third-party subresources on any site**, which the QA gate asserts |
+| `css` | 18 | **Not lifted as rules** - `light-dark()`, container queries and `@property` are noted above. Container queries ARE used now, for the text-scale reflow, which is the one the guidance's accessibility chapter points at |
+| `ui-atoms` | 13 | **Not lifted** - atom-level patterns. Our equivalent is the token and component layer, and the atom exists to be a single source of truth, which `check_component_spec` enforces |
+| `html` | 8 | **Already what we do** - native HTML, no web components, no shadow DOM. The accessibility chapter of the guidance says the same thing in different words |
+| `js` | 6 | **Not applicable** - event handling, global calendars and high-precision timestamps for applications with a large JavaScript surface. Ours is one file |
+| `accessibility` | 4 | **Lifted** - `respect-os-text-scale` (below) and `accessible-error-announcement`, which is a rule our form already follows: errors are announced, not merely coloured |
+| `privacy` | 1 | **Lifted** - the first-party analytics collector records no IP, no user agent, no cookie and no persistent identifier, and `check_analytics` proves it |
+| `pwa` | 2 | **Not lifted** - installability. A marketing site that asks to be installed is asking for something it has not earned |
+| `built-in-ai` | 5 | **Not lifted** - browser-native AI APIs. There is no browser AI feature on a marketing site, and adding one to satisfy a guide would be the inverse of the discipline this document is recording |
+| `webmcp` | 3 | **Not applicable** - exposing tools to a browser agent. Our sites are read |
+| `wasm` | 1 | **Not applicable** |
+| `user-experience` | 3 | **Recorded, not lifted** - general UX guidance. The parts that apply (readable measure, responsive reflow) are already in the token and component layers |
+
+### `respect-os-text-scale` - the lift, and the defect it exposed
+
+This guide is the one that produced a real fix. Measured in a real browser
+at 400% text scale, the document **scrolled horizontally**: a scrollWidth
+of 2762 in a 1200px viewport, on all four sites. That is a WCAG 1.4.10
+(Reflow) failure.
+
+The cause was not text. It was that every breakpoint in the layer is
+width-based, and a visitor who sets their OS text size does not get a
+narrower viewport - so the mobile navigation never engaged for them, and
+the header's flex row of nav links did not fit. `em` in a *media* query
+does not respond to the OS text scale either, because it is relative to
+the initial font size; only a *container* query does, because its `em` is
+relative to the container's font size, which inherits the scaled root.
+
+And a plain CSS defect was hiding in it: the footer's column headings
+were changed from `h4` to `h3`, but the footer's typography rule still
+selected `h4`, so the footer's `h3` fell through to the global `h3` rule
+at 1.5rem instead of 0.875rem.
+
+`test_reflow.py` now asserts, in a real browser at four text scales, that
+the document does not scroll horizontally - and it fails if it measured
+nothing.
+
+---
+
 ## Acceptance
 
 | # | Done when |
