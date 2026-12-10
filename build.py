@@ -179,8 +179,31 @@ body { font-feature-settings: "cv02","cv03","cv04","ss01"; }
    reader announces and what a copy operation selects. */
 .gc-wordmark { position: relative; display: inline-flex; align-items: center; }
 .gc-wordmark-art { height: 1.35rem; width: auto; display: block; }
+/* The visually hidden copy of the wordmark - the accessible name
+   behind the vector artwork.
+   *
+   * The standard visually-hidden pattern, with ONE change: `left: 0;
+   * top: 0`.
+   *
+   * The `margin: -1px` is there to pull the 1px box out of the flow.
+   * But the box is `position: absolute` with no positioned ancestor,
+   * so its static position is the header - and the negative margin
+   * shifted it, and with it the document's scrollable width, by 1px in
+   * the direction the header runs.
+   *
+   * I measured it in the browser at a 48px root font:
+   *
+   *     the span's scrollWidth:  279
+   *     the span's clientWidth:  1
+   *     the document's scrollWidth: 1242 against a clientWidth of 1200
+   *
+   * `left: 0; top: 0` gives the box a definite position, so the
+   * negative margin can no longer push the document's scroll width.
+   * The visually-hidden effect is unchanged: still 1px, still clipped,
+   * still out of the way, still the accessible name. */
 .gc-wordmark-text {
   position: absolute;
+  left: 0; top: 0;
   width: 1px; height: 1px;
   margin: -1px; padding: 0;
   overflow: hidden;
@@ -273,14 +296,40 @@ body { font-size: 1.0625rem; }
         return """
 /* ---- Docs: reading-first, low chrome, generous measure. ---- */
 :root { --gc-header-h: 56px; }
-.gc-docs-layout { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: var(--gc-space-10); align-items: start; }
+/* The docs layout's sidebar.
+   *
+   * The sidebar was a FIXED 240px column. Measured at a 64px root
+   * font, the nav's content was 391px wide in that 240px column, so
+   * the layout's scrollWidth was 1345 against a clientWidth of 1200 -
+   * the document scrolled horizontally.
+   *
+   * `minmax(min(240px, 100%), 1fr)` lets the sidebar GROW when its
+   * content needs it, and keeps it from being wider than the
+   * viewport on a narrow screen.
+   */
+.gc-docs-layout { display: grid; grid-template-columns: minmax(min(240px, 100%), 1fr) minmax(0,1fr); gap: var(--gc-space-10); align-items: start; }
 .gc-docs-nav { position: sticky; top: calc(var(--gc-header-h) + var(--gc-space-6)); font-size: var(--gc-text-sm); }
 .gc-docs-nav ul { list-style: none; padding: 0; margin: 0 0 var(--gc-space-6); }
 .gc-docs-nav li { margin-bottom: var(--gc-space-2); }
-.gc-docs-nav a { color: var(--gc-text-muted); text-decoration: none; }
+.gc-docs-nav a {
+  color: var(--gc-text-muted); text-decoration: none;
+  /* A long label must be able to break rather than overflow. */
+  overflow-wrap: break-word;
+  min-width: 0;
+}
 .gc-docs-nav a:hover, .gc-docs-nav a[aria-current="page"] { color: var(--gc-accent-text); }
 .gc-docs-nav .gc-nav-group { font-weight: var(--gc-weight-semibold); color: var(--gc-text); margin-top: var(--gc-space-4); font-size: var(--gc-text-xs); text-transform: uppercase; letter-spacing: var(--gc-tracking-wide); }
-.gc-docs-body { max-width: 76ch; }
+/* The docs body.
+   *
+   * Measured at a 48px root font, the H1 "AWARE documentation" was
+   * 653px wide in a 468px column, and the column's `minmax(0, 1fr)`
+   * could not shrink it - because the H1's content refuses to break.
+   *
+   * Rather than a rule per heading, it is one rule on the body and
+   * its descendants, which is the whole prose surface.
+   */
+.gc-docs-body { max-width: 76ch; min-width: 0; }
+.gc-docs-body, .gc-docs-body * { overflow-wrap: break-word; min-width: 0; }
 .gc-docs-body h2 { margin-top: var(--gc-space-10); padding-top: var(--gc-space-2); }
 .gc-docs-body h3 { margin-top: var(--gc-space-8); }
 @media (max-width: 900px) { .gc-docs-layout { grid-template-columns: 1fr; } .gc-docs-nav { position: static; } }

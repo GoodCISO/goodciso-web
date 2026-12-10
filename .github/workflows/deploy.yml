@@ -132,6 +132,19 @@ jobs:
         # a WARNING, which cannot fail a build at all.
         run: python3.12 test_lighthouse_guards.py
 
+      - name: Prove every site reflows at scaled text
+        # Every breakpoint in the design system is width-based, and a
+        # visitor who sets their OS text size to 200% or 400% does NOT
+        # get a narrower viewport - they get the same viewport with
+        # much larger text in it. So measured at 400% text, the document
+        # scrolled horizontally (scrollWidth 2762 in a 1200 viewport),
+        # which is a WCAG 1.4.10 (Reflow) failure.
+        #
+        # It asks a real browser, at four text scales, whether the
+        run: |
+          npm install --no-save chrome-devtools-mcp@1.15.0
+          python3.12 test_reflow.py
+
       - name: Audit the built sites in a real browser
         # Our QA checks the BUILT HTML. Lighthouse checks the RENDERED
         # page, in a real browser - and the difference is not academic.

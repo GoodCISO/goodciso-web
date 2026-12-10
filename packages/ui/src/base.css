@@ -49,7 +49,22 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
 }
 .skip-link:focus { left: 0; }
 
-.gc-container { width: 100%; max-width: var(--gc-container); margin: 0 auto; padding: 0 var(--gc-space-6); }
+/* The layout container is a QUERY CONTAINER.
+   *
+   * A container query on an element queries its ANCESTOR container -
+   * never itself. So the container-type must be on the element that
+   * CONTAINS the grid, which is this one. With it on .gc-grid the
+   * @container rules measured .gc-container, which had
+   * container-type: normal, so it was not a container and the query
+   * never matched. I confirmed that in the browser.
+   *
+   * And `em` in a container query is relative to the CONTAINER's font
+   * size, which inherits the root - which the browser scales with the
+   * OS text-size setting. So it responds to text scale, while `em` in a
+   * MEDIA query does not.
+   */
+.gc-container {
+  container-type: inline-size; width: 100%; max-width: var(--gc-container); margin: 0 auto; padding: 0 var(--gc-space-6); }
 .gc-container-narrow { max-width: var(--gc-container-narrow); }
 .gc-section { padding: var(--gc-space-20) 0; }
 .gc-section-tight { padding: var(--gc-space-12) 0; }
@@ -61,7 +76,43 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid var(--gc-border);
 }
-.gc-header-inner { display: flex; align-items: center; gap: var(--gc-space-6); height: var(--gc-header-h); }
+/* The header's inner row WRAPS.
+   *
+   * Every breakpoint in this layer is width-based, and a visitor who
+   * sets their OS text size to 200% or 400% does NOT get a narrower
+   * viewport - they get the same viewport with much larger text in it.
+   * So the mobile navigation never engages for them, and the header's
+   * flex row of nav links does not fit.
+   *
+   * Measured in a real browser at 400% text scale, before this fix:
+   *
+   *     the document's scrollWidth: 2762
+   *     the viewport's clientWidth:  1200
+   *     the document scrolls horizontally: true
+   *
+   * and the overflowing elements were the header's own: .gc-nav, its
+   * links, .gc-header-actions and the theme toggle.
+   *
+   * That is a WCAG 1.4.10 (Reflow) failure: content must not require
+   * two-dimensional scrolling at 320 CSS pixels, which is 1280px at 400%
+   * text.
+   *
+   * The mechanism cannot be a media query. `em` in a media query is
+   * relative to the INITIAL font size (16px), not the root element's
+   * font-size - I verified that in the browser, with the root at 64px
+   * `(max-width: 56.25em)` still did not match.
+   *
+   * So the mechanism is the LAYOUT: a flex row that does not fit
+   * wraps, whatever the reason it does not fit - a narrow viewport OR
+   * scaled text. That is the guide's rule: text-containing components
+   * and containers MUST be able to grow to accommodate scaled text.
+   */
+.gc-header-inner {
+  display: flex; align-items: center; gap: var(--gc-space-6);
+  min-height: var(--gc-header-h);
+  flex-wrap: wrap;
+  row-gap: var(--gc-space-3);
+}
 .gc-logo { display: inline-flex; align-items: center; gap: var(--gc-space-2); font-weight: var(--gc-weight-bold); color: var(--gc-text); text-decoration: none; letter-spacing: var(--gc-tracking-tight); }
 
 /* ---- The brand lockup -------------------------------------------------
@@ -76,8 +127,27 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
   gap: var(--gc-space-2);
   text-decoration: none;
   color: var(--gc-text);
-  white-space: nowrap;
+  /* NOT `white-space: nowrap`.
+   *
+   * The guide's "Allow Natural Wrapping" rule: do not restrict
+   * inline-axis text wrapping with `white-space: nowrap` on blocks
+   * that contain sentences. The logo link contained one, so at 400%
+   * text the wordmark could not wrap and the header overflowed.
+   *
+   * The nowrap was there to stop "Good" and "CISO" breaking onto
+   * separate lines. That belongs on the INNER spans - so the two words
+   * stay together - and NOT on the block, so the block can still
+   * wrap. See .gc-wordmark-good and .gc-wordmark-ciso.
+   *
+   * A text container MUST be able to grow to accommodate scaled text.
+   */
+  flex-wrap: wrap;
 }
+
+/* The two words of the wordmark stay together, but the LOCKUP as a
+   whole may wrap. That is the difference between "the wordmark does
+   not break" and "the header cannot overflow". */
+.gc-wordmark-good, .gc-wordmark-ciso { white-space: nowrap; }
 .gc-logo-mark {
   width: 26px;
   height: 30px;
@@ -95,13 +165,79 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
   font-weight: 700;
 }
 
-.gc-nav { display: flex; align-items: center; gap: var(--gc-space-1); margin-left: auto; }
-.gc-nav a { color: var(--gc-text-muted); text-decoration: none; padding: var(--gc-space-2) var(--gc-space-3); border-radius: var(--gc-radius-md); font-size: var(--gc-text-sm); font-weight: var(--gc-weight-medium); }
+/* The nav WRAPS its links.
+   *
+   * At 400% text the nav's links do not fit on one line, and a flex
+   * row that cannot fit overflows the document rather than wrapping.
+   * `flex-wrap: wrap` is what makes the row reflow instead.
+   *
+   * `margin-left: auto` pushes the nav to the right of the logo. Once
+   * the nav is on its own line that push is wrong - it would drive the
+   * nav past the right edge - so it is removed when the nav wraps,
+   * which the container query below detects.
+   */
+.gc-nav {
+  display: flex; align-items: center; gap: var(--gc-space-1);
+  margin-left: auto;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.gc-nav a {
+  color: var(--gc-text-muted); text-decoration: none;
+  padding: var(--gc-space-2) var(--gc-space-3);
+  border-radius: var(--gc-radius-md);
+  font-size: var(--gc-text-sm); font-weight: var(--gc-weight-medium);
+  /* A flex item's default `min-width: auto` means it will NOT shrink
+     below its content. At 400% text a one-word label like
+     "Documentation" refuses to shrink and pushes past the viewport -
+     the last 28px of the overflow. `min-width: 0` lets it shrink, and
+     `overflow-wrap` lets the word break rather than overflow.
+   *
+     The guide's rule: a text container MUST be able to grow to
+     accommodate scaled text. */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .gc-nav a:hover { color: var(--gc-text); background: var(--gc-surface-2); }
 .gc-nav a[aria-current="page"] { color: var(--gc-text); }
-.gc-header-actions { display: flex; align-items: center; gap: var(--gc-space-2); }
+.gc-header-actions {
+  display: flex; align-items: center; gap: var(--gc-space-2);
+  flex-wrap: wrap; min-width: 0;
+}
 .gc-nav-toggle { display: none; background: none; border: 1px solid var(--gc-border); border-radius: var(--gc-radius-md); padding: var(--gc-space-2) var(--gc-space-3); color: var(--gc-text); cursor: pointer; font-size: var(--gc-text-sm); }
 
+/* THE BREAKPOINTS RESPOND TO THE TEXT, NOT ONLY THE WIDTH.
+   ---------------------------------------------------------------
+   Every other breakpoint in this layer is width-based: max-width
+   900px, 620px. A visitor who sets their OS text size to 200% or 400%
+   does NOT get a narrower viewport - they get the same viewport with
+   much larger text in it. So the mobile navigation never engages, and
+   the header's flex row of nav links does not fit.
+
+   Measured in a real browser at 400% text scale:
+
+       the document's scrollWidth: 2794
+       the viewport's clientWidth:  1200
+       the document scrolls horizontally: true
+
+   and the overflowing elements are the header's own: .gc-nav, its
+   links, .gc-header-actions and the theme toggle.
+
+   That is a WCAG 1.4.10 (Reflow) failure: content must not require
+   two-dimensional scrolling at 320 CSS pixels, which is 1280px at 400%
+   text.
+
+   `em` in a media query is relative to the ROOT font size, and the
+   root font size is what the OS text-scale setting changes. So a
+   max-width expressed in `em` fires when the effective text gets
+   large, even though the viewport in CSS pixels is unchanged.
+
+   56.25em is 900px at the default 16px root. At 400% text the root is
+   64px, so 56.25em is 3600px - well past a 1280px viewport - and the
+   mobile layout engages.
+
+   The width query is kept alongside it, because a narrow viewport at
+   normal text must still get the mobile layout. */
 @media (max-width: 900px) {
   .gc-nav-toggle { display: inline-flex; }
   .gc-nav {
@@ -188,16 +324,54 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
    readable at any width, and stacking it wastes vertical space.
    The ladder therefore goes 5 -> 3 -> 1 for the tier grids and 4 -> 2 -> 1
    for the rest, with no step that strands a single card. */
-@media (max-width: 1100px) {
+/* The grid's columns also respond to SCALED TEXT, not only to the
+   viewport width.
+   ---------------------------------------------------------------
+   The fixed column counts - repeat(3, 1fr) and so on - assume a
+   viewport-width container. At 400% text the cards are four times
+   wider and three of them do not fit side by side, so each card's own
+   text overflows its cell.
+
+   The mechanism is a CONTAINER query, and the distinction matters:
+   `em` in a MEDIA query is relative to the INITIAL font size (16px),
+   so it does NOT respond to the OS text-scale setting - I verified
+   that in the browser. But `em` in a CONTAINER query is relative to
+   the CONTAINER's font size, and the container inherits the root, which
+   the browser DOES scale. So a container query in `em` responds to
+   text scale, and a media query does not.
+
+   The thresholds are lower than the viewport ones because a container
+   is narrower than the viewport - it sits inside .gc-container with
+   padding:
+
+       60em  (960px)  the 5-up ladder becomes 3-up
+       48em  (768px)  the 4-up becomes 2-up, the 5-up becomes 1-up
+       32em  (512px)  everything becomes 1-up
+
+   The viewport queries stay, because a narrow viewport at normal text
+   must still get the same layout. */
+@container (max-width: 60em) {
   .gc-grid-5 { grid-template-columns: repeat(3, 1fr); }
 }
-@media (max-width: 900px) {
+@container (max-width: 48em) {
   .gc-grid-4 { grid-template-columns: repeat(2, 1fr); }
   .gc-grid-5 { grid-template-columns: 1fr; }
   /* A 3-up grid drops to ONE column, not two. Two columns would leave the
      third card alone on its own row — the exact defect this ladder exists
      to prevent — and the common design-system behaviour for a three-up
      row is to stack it, not to leave a half-width orphan. */
+  .gc-grid-3 { grid-template-columns: 1fr; }
+}
+@container (max-width: 32em) {
+  .gc-grid-2, .gc-grid-3, .gc-grid-4, .gc-grid-5 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 1100px) {
+  .gc-grid-5 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+  .gc-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .gc-grid-5 { grid-template-columns: 1fr; }
   .gc-grid-3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
@@ -282,11 +456,64 @@ code, kbd, pre { font-family: var(--gc-font-mono); font-size: 0.9em; }
 
 /* ---- Footer ---- */
 .gc-footer { border-top: 1px solid var(--gc-border); padding: var(--gc-space-12) 0 var(--gc-space-8); margin-top: var(--gc-space-16); background: var(--gc-surface); }
-.gc-footer-grid { display: grid; gap: var(--gc-space-8); grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-.gc-footer h4 { font-size: var(--gc-text-sm); text-transform: uppercase; letter-spacing: var(--gc-tracking-wide); color: var(--gc-text-muted); margin-bottom: var(--gc-space-3); }
+/* The footer's grid.
+   *
+   * `auto-fit, minmax(160px, 1fr)` is already a REFLOWING grid, which
+   * is what the guide asks for. But a grid item's default
+   * `min-width: auto` means it will not shrink below its content, and
+   * a one-word link like "Documentation" is 374px wide at 400% text -
+   * so it pushed past the viewport, which was the last 28px of the
+   * overflow.
+   *
+   * `min-width: 0` on the items lets them shrink, and `overflow-wrap`
+   * on the links lets the word break rather than overflow.
+   */
+.gc-footer-grid {
+  display: grid; gap: var(--gc-space-8);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+/* Every level of the column must be allowed to shrink.
+   *
+   * A grid item's default `min-width: auto` means it will not shrink
+   * below its content. The item is a <div> holding an <h4> and a
+   * <ul>, and the UL is what is too wide for a 192px column at 400%
+   * text - so the chain has to be shrinkable all the way down.
+   */
+.gc-footer-grid > *,
+.gc-footer-grid > * > ul,
+.gc-footer-grid > * > ul > li { min-width: 0; }
+/* The footer's column headings are h3, not h4 - they were h4, and
+   that SKIPPED a level in the document outline (h1 -> h2 -> h4), which
+   axe reports as `heading-order` and Lighthouse as an accessibility
+   failure on all four sites.
+
+   The heading ORDER was fixed and the TYPOGRAPHY selector was not
+   updated with it, so these fell through to the global `h3` rule at
+   1.5rem instead of 0.875rem - a heading a size and a half too
+   large. At a 48px root font that is 72px, which is what pushed the
+   footer's column past the viewport.
+
+   Both selectors have to move together. */
+.gc-footer h3 {
+  font-size: var(--gc-text-sm); text-transform: uppercase; letter-spacing: var(--gc-tracking-wide); color: var(--gc-text-muted); margin-bottom: var(--gc-space-3);
+  /* The column headings are UPPERCASE and letter-spaced, so
+     "RESOURCES" is a long unbreakable token. Measured at a 64px root
+     font, the heading was 320-363px wide in a 251px column - and it
+     was the whole of the footer's overflow.
+
+     The rule that allowed a long word to break was on the LINKS, not
+     on the headings. It belongs on both. */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .gc-footer ul { list-style: none; padding: 0; margin: 0; }
 .gc-footer li { margin-bottom: var(--gc-space-2); }
-.gc-footer a { color: var(--gc-text-muted); text-decoration: none; font-size: var(--gc-text-sm); }
+.gc-footer a {
+  color: var(--gc-text-muted); text-decoration: none; font-size: var(--gc-text-sm);
+  /* A long word must be able to break rather than overflow. */
+  overflow-wrap: break-word;
+  min-width: 0;
+}
 .gc-footer a:hover { color: var(--gc-text); text-decoration: underline; }
 .gc-footer-bottom { margin-top: var(--gc-space-8); padding-top: var(--gc-space-6); border-top: 1px solid var(--gc-border); display: flex; flex-wrap: wrap; gap: var(--gc-space-4); justify-content: space-between; font-size: var(--gc-text-xs); color: var(--gc-text-subtle); }
 

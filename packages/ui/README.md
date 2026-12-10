@@ -157,7 +157,9 @@ every breakpoint, or the last row must hold two or more.
 |---|---|
 | `gc-header` | Sticky bar, translucent with a backdrop blur, `--gc-header-h` tall |
 | `gc-header-inner` | The flex row inside it |
-| `gc-logo` | The brand lockup — the mark plus the live wordmark |
+| `gc-logo` | The brand lockup — the mark plus the live wordmark. It WRAPS: `flex-wrap: wrap`, so the lockup can move to a second line when the text is scaled. Do not put `white-space: nowrap` on it — that is what made the header overflow at 400% text |
+| `gc-wordmark-good` | The "Good" half of the GoodCISO wordmark, at the heavier weight | Carries `white-space: nowrap` so the word does not break |
+| `gc-wordmark-ciso` | The "CISO" half of the GoodCISO wordmark, in caps | Carries `white-space: nowrap` so the word does not break. The nowrap belongs on these two spans and NOT on the lockup |
 | `gc-logo-mark` | The mark image. 26×30, `object-fit: contain` |
 | `gc-wordmark` / `gc-wordmark-good` | The wordmark as text, so it stays selectable. "Good" is the heavier weight |
 | `gc-nav` | The nav links |
